@@ -20,7 +20,7 @@ def rag_query(
     model,
     embeddings,
     metadata,
-    top_k=3
+    top_k=5
 ):
     """Retrieve relevant evidence and generate an answer."""
 
@@ -36,6 +36,7 @@ def rag_query(
     )
 
     retrieval_time = perf_counter() - start_time
+    display_context(results)
 
     # Step 2: Construct the prompt
     prompt = build_prompt(query, results)
@@ -49,6 +50,7 @@ def rag_query(
 
     # Step 4: Calculate total processing time
     total_time = perf_counter() - start_time
+    
 
     return {
         "question": query,
@@ -114,6 +116,28 @@ def display_answer(result):
     )
 
     print(f"Finish reason: {result['finish_reason']}")
+
+    print("=" * 70)
+
+def display_context(results):
+    """Display the evidence supplied to the language model."""
+
+    print("\n" + "=" * 70)
+    print("RETRIEVED CONTEXT")
+    print("=" * 70)
+
+    for index, source in enumerate(results, start=1):
+
+        print(
+            f"\nSource [{index}] | "
+            f"Page {source['page_number']} | "
+            f"{source['content_type']} | "
+            f"Score: {source['score']:.4f}"
+        )
+
+        print("-" * 70)
+
+        print(source["text"])
 
     print("=" * 70)
 
