@@ -1,5 +1,7 @@
 from src.embeddings import load_model
 from src.semantic_search import load_search_data, semantic_search
+from src.bm25_search import build_bm25_index, bm25_search
+from src.hybrid_search import hybrid_search
 
 
 TEST_QUESTIONS = [
@@ -86,7 +88,7 @@ def is_relevant(result, test_case):
 
     return correct_page and keyword_match and answer_match
 
-def evaluate_retrieval(model, embeddings, metadata):
+def evaluate_retrieval(search_function, method_name):
 
     hits_at_1 = 0
     hits_at_3 = 0
@@ -95,24 +97,19 @@ def evaluate_retrieval(model, embeddings, metadata):
     reciprocal_ranks = []
     precision_scores = []
 
+    print(f"\n--- {method_name} ---")
+
     for test_case in TEST_QUESTIONS:
 
         question = test_case["question"]
 
-        results = semantic_search(
-            query=question,
-            model=model,
-            embeddings=embeddings,
-            metadata=metadata,
-            top_k=5
-        )
+        results = search_function(question)
 
-        relevant_ranks = []
-
-        for result in results:
-
-            if is_relevant(result, test_case):
-                relevant_ranks.append(result["rank"])
+        relevant_ranks = [
+            result["rank"]
+            for result in results
+            if is_relevant(result, test_case)
+        ]
 
         if relevant_ranks:
 
@@ -131,44 +128,81 @@ def evaluate_retrieval(model, embeddings, metadata):
         else:
             reciprocal_ranks.append(0)
 
-        precision_scores.append(
-            len(relevant_ranks) / 5
-        )
+        precision_scores.append(len(relevant_ranks) / 5)
 
-        print("\nQuestion:", question)
-        print("Relevant ranks:", relevant_ranks)
+        print(f"\nQuestion: {question}")
+        print(f"Relevant ranks: {relevant_ranks}")
 
     total = len(TEST_QUESTIONS)
 
-    print("\n" + "=" * 60)
-    print("RETRIEVAL EVALUATION SUMMARY")
-    print("=" * 60)
+    metrics = {
+        "method": method_name,
+        "hit@1": hits_at_1 / total,
+        "hit@3": hits_at_3 / total,
+        "hit@5": hits_at_5 / total,
+        "mrr@5": sum(reciprocal_ranks) / total,
+        "precision@5": sum(precision_scores) / total
+    }
 
-    print(f"Total questions: {total}")
-    print(f"Hit Rate@1: {hits_at_1 / total:.2%}")
-    print(f"Hit Rate@3: {hits_at_3 / total:.2%}")
-    print(f"Hit Rate@5: {hits_at_5 / total:.2%}")
-
-    print(
-        f"MRR@5: "
-        f"{sum(reciprocal_ranks) / total:.4f}"
-    )
-
-    print(
-        f"Mean Precision@5: "
-        f"{sum(precision_scores) / total:.2%}"
-    )
+    return metrics
 
 if __name__ == "__main__":
 
-    print("--- MineSight AI Retrieval Evaluation ---")
+    print("--- MineSight AI Comparative Evaluation ---")
 
     model = load_model()
 
     embeddings, metadata = load_search_data()
 
-    evaluate_retrieval(
-        model,
-        embeddings,
-        metadata
+    bm25 = build_bm25_index(metadata)
+
+    search_methods = {
+
+        "Semantic": lambda query: semantic_search(
+            query, model, embeddings, metadata, top_k=5
+        ),
+
+        "BM25": lambda query: bm25_search(
+            query, bm25, metadata, top_k=5
+        ),
+
+        "Hybrid": lambda query: hybrid_search(
+            query, model, embeddings, metadata, bm25,
+            top_k=5
+        )
+    }
+
+    all_metrics = []
+
+    for name, search_function in search_methods.items():
+
+        metrics = evaluate_retrieval(
+            search_function,
+            name
+        )
+
+        all_metrics.append(metrics)
+
+    print("\n" + "=" * 80)
+    print("RETRIEVAL PERFORMANCE COMPARISON")
+    print("=" * 80)
+
+    print(
+        f"{'Method':<12}"
+        f"{'Hit@1':<12}"
+        f"{'Hit@3':<12}"
+        f"{'Hit@5':<12}"
+        f"{'MRR@5':<12}"
+        f"{'Precision@5':<12}"
     )
+
+    for result in all_metrics:
+
+        print(
+            f"{result['method']:<12}"
+            f"{result['hit@1']:<12.2%}"
+            f"{result['hit@3']:<12.2%}"
+            f"{result['hit@5']:<12.2%}"
+            f"{result['mrr@5']:<12.4f}"
+            f"{result['precision@5']:<12.2%}"
+        )

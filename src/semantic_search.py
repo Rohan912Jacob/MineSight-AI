@@ -51,6 +51,7 @@ def semantic_search(
 
         result = {
             "rank": rank,
+            "index": int(index),
             "score": float(scores[index]),
             "filename": record["filename"],
             "page_number": record["page_number"],
