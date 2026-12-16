@@ -1,0 +1,157 @@
+from time import perf_counter
+
+from src.embeddings import load_model
+
+from src.semantic_search import (
+    load_search_data,
+    semantic_search
+)
+
+from src.prompt_builder import (
+    SYSTEM_PROMPT,
+    build_prompt
+)
+
+from src.llm import generate_response
+
+
+def rag_query(
+    query,
+    model,
+    embeddings,
+    metadata,
+    top_k=3
+):
+    """Retrieve relevant evidence and generate an answer."""
+
+    start_time = perf_counter()
+
+    # Step 1: Retrieve relevant documents
+    results = semantic_search(
+        query=query,
+        model=model,
+        embeddings=embeddings,
+        metadata=metadata,
+        top_k=top_k
+    )
+
+    retrieval_time = perf_counter() - start_time
+
+    # Step 2: Construct the prompt
+    prompt = build_prompt(query, results)
+
+    # Step 3: Generate an answer
+    response = generate_response(
+        prompt=prompt,
+        system_prompt=SYSTEM_PROMPT,
+        temperature=0.1
+    )
+
+    # Step 4: Calculate total processing time
+    total_time = perf_counter() - start_time
+
+    return {
+        "question": query,
+        "answer": response["answer"],
+        "sources": results,
+        "retrieval_time": retrieval_time,
+        "generation_time": response["response_time"],
+        "total_time": total_time,
+        "input_tokens": response["input_tokens"],
+        "output_tokens": response["output_tokens"],
+        "tokens_per_second": response["tokens_per_second"],
+        "finish_reason": response["finish_reason"]
+    }
+
+def display_answer(result):
+    """Display generated answer, sources and performance metrics."""
+
+    print("\n" + "=" * 70)
+    print("MINESIGHT AI")
+    print("=" * 70)
+
+    print("\nAnswer:\n")
+    print(result["answer"])
+
+    print("\n--- Retrieved Sources ---")
+
+    for index, source in enumerate(
+        result["sources"],
+        start=1
+    ):
+
+        print(
+            f"[{index}] "
+            f"{source['filename']} | "
+            f"Page {source['page_number']} | "
+            f"{source['content_type']} | "
+            f"Similarity: {source['score']:.4f}"
+        )
+
+    print("\n--- Performance Metrics ---")
+
+    print(
+        f"Retrieval time: "
+        f"{result['retrieval_time']:.3f}s"
+    )
+
+    print(
+        f"Generation time: "
+        f"{result['generation_time']:.2f}s"
+    )
+
+    print(
+        f"Total time: "
+        f"{result['total_time']:.2f}s"
+    )
+
+    print(f"Input tokens: {result['input_tokens']}")
+    print(f"Output tokens: {result['output_tokens']}")
+
+    print(
+        f"Generation speed: "
+        f"{result['tokens_per_second']:.2f} tokens/s"
+    )
+
+    print(f"Finish reason: {result['finish_reason']}")
+
+    print("=" * 70)
+
+if __name__ == "__main__":
+
+    print("\n--- MineSight AI ---")
+    print("Initialising knowledge assistant...\n")
+
+    model = load_model()
+
+    embeddings, metadata = load_search_data(
+        enriched=True
+    )
+
+    print(f"Knowledge base: {len(metadata)} records")
+    print(f"Embedding dimensions: {embeddings.shape[1]}")
+    print("Retrieval: Enriched semantic search")
+    print("Language model: Qwen3 4B Instruct")
+
+    print("\nMineSight AI is ready.")
+    print("Type 'exit' to quit.")
+
+    while True:
+
+        query = input("\nYou: ").strip()
+
+        if query.lower() in ["exit", "quit"]:
+            print("Closing MineSight AI.")
+            break
+
+        if not query:
+            continue
+
+        result = rag_query(
+            query=query,
+            model=model,
+            embeddings=embeddings,
+            metadata=metadata
+        )
+
+        display_answer(result)

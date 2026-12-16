@@ -3,16 +3,32 @@ from pathlib import Path
 from src.embeddings import load_model, load_records
 
 
-def load_search_data():
-    """Load stored document embeddings and metadata."""
+def load_search_data(enriched=True):
+    """Load original or enriched embeddings and metadata."""
 
-    embeddings = np.load(
-        "data/processed/embeddings.npy"
-    )
+    if enriched:
 
-    metadata = load_records(
-        Path("data/processed/metadata.json")
-    )
+        embedding_path = Path(
+            "data/processed/enriched_embeddings.npy"
+        )
+
+        metadata_path = Path(
+            "data/processed/enriched_metadata.json"
+        )
+
+    else:
+
+        embedding_path = Path(
+            "data/processed/embeddings.npy"
+        )
+
+        metadata_path = Path(
+            "data/processed/metadata.json"
+        )
+
+    embeddings = np.load(embedding_path)
+
+    metadata = load_records(metadata_path)
 
     if len(embeddings) != len(metadata):
         raise ValueError(
