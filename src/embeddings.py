@@ -68,35 +68,92 @@ def analyse_tokens(records, model):
 
     return oversized_records
 
+def generate_embeddings(records, model):
+    """Generate normalised embeddings for all records."""
+
+    texts = [record["text"] for record in records]
+
+    embeddings = model.encode(
+        texts,
+        batch_size=16,
+        show_progress_bar=True,
+        normalize_embeddings=True,
+        convert_to_numpy=True
+    )
+
+    return embeddings
+
+def save_embeddings(embeddings, output_path):
+    """Save the embedding matrix as a NumPy file."""
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    np.save(output_path, embeddings)
+
+    print(f"Embeddings saved to {output_path}")
+
+def save_metadata(records, output_path):
+    """Save records in the same order as their embeddings."""
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_path, "w", encoding="utf-8") as file:
+        json.dump(
+            records,
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
+
+    print(f"Metadata saved to {output_path}")
+
+
 if __name__ == "__main__":
 
     model = load_model()
 
     text_records = load_records(
-        Path("data/processed/text_chunks.json")
+        Path("data/processed/text_chunks_token_aware.json")
     )
 
     table_records = load_records(
         Path("data/processed/bhp_2025_tables.json")
     )
 
-    print("\n--- Text Chunk Token Analysis ---")
-
-    oversized_text = analyse_tokens(text_records, model)
-
-    print("\n--- Table Record Token Analysis ---")
-
-    oversized_tables = analyse_tokens(table_records, model)
-
-    print("\n--- Combined Summary ---")
-
     all_records = text_records + table_records
 
-    print(f"Total records: {len(all_records)}")
-    print(f"Text chunks: {len(text_records)}")
+    print("\n--- Dataset Summary ---")
+    print(f"Text records: {len(text_records)}")
     print(f"Table records: {len(table_records)}")
+    print(f"Total records: {len(all_records)}")
 
-    print("\n--- Oversized Records ---")
+    # Validate token lengths
+    oversized = analyse_tokens(all_records, model)
 
-    for record in oversized_text + oversized_tables:
-        print(record)
+    if oversized:
+        raise ValueError("Some records exceed the model token limit.")
+
+    # Generate embeddings
+    embeddings = generate_embeddings(all_records, model)
+
+    print("\n--- Embedding Summary ---")
+    print(f"Embedding shape: {embeddings.shape}")
+    print(f"Data type: {embeddings.dtype}")
+    print(f"Memory usage: {embeddings.nbytes / 1024:.2f} KB")
+
+    # Verify normalisation
+    magnitudes = np.linalg.norm(embeddings, axis=1)
+
+    print(f"Minimum magnitude: {magnitudes.min():.6f}")
+    print(f"Maximum magnitude: {magnitudes.max():.6f}")
+
+    # Save embeddings and metadata
+    save_embeddings(
+        embeddings,
+        Path("data/processed/embeddings.npy")
+    )
+
+    save_metadata(
+        all_records,
+        Path("data/processed/metadata.json")
+    )
