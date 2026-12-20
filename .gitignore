@@ -20,3 +20,7 @@ vector_db/
 # Operating system
 Thumbs.db
 .DS_Store
+
+# Runtime logs
+logs/
+*.log

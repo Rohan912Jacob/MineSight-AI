@@ -2,17 +2,17 @@ from time import perf_counter
 
 from src.embeddings import load_model
 
-from src.semantic_search import (
-    load_search_data,
-    semantic_search
-)
+from src.semantic_search import load_search_data
+
+from src.multi_query_search import multi_query_search
 
 from src.prompt_builder import (
     SYSTEM_PROMPT,
     build_prompt
 )
 
-from src.llm import generate_response
+from src.llm import generate_response, MODEL_NAME
+from src.ollama_manager import ensure_ollama_running
 
 
 def rag_query(
@@ -20,23 +20,26 @@ def rag_query(
     model,
     embeddings,
     metadata,
-    top_k=5
+    top_k=5,
+    debug=False
 ):
     """Retrieve relevant evidence and generate an answer."""
 
     start_time = perf_counter()
 
     # Step 1: Retrieve relevant documents
-    results = semantic_search(
-        query=query,
-        model=model,
-        embeddings=embeddings,
-        metadata=metadata,
-        top_k=top_k
-    )
+    results = multi_query_search(   
+    query=query,
+    model=model,
+    embeddings=embeddings,
+    metadata=metadata,
+    top_k=top_k,
+    results_per_query=2
+)
 
     retrieval_time = perf_counter() - start_time
-    display_context(results)
+    if debug:
+        display_context(results)
 
     # Step 2: Construct the prompt
     prompt = build_prompt(query, results)
@@ -145,8 +148,14 @@ if __name__ == "__main__":
 
     print("\n--- MineSight AI ---")
     print("Initialising knowledge assistant...\n")
-
     model = load_model()
+
+    try:
+        ensure_ollama_running(MODEL_NAME)
+
+    except RuntimeError as error:
+        print(f"Startup error: {error}")
+        raise SystemExit(1)
 
     embeddings, metadata = load_search_data(
         enriched=True
@@ -154,7 +163,9 @@ if __name__ == "__main__":
 
     print(f"Knowledge base: {len(metadata)} records")
     print(f"Embedding dimensions: {embeddings.shape[1]}")
-    print("Retrieval: Enriched semantic search")
+    print("Retrieval: Multi-query semantic search")
+    print("Reranking: Entity-aware table prioritisation")
+    print("Query decomposition: Enabled")
     print("Language model: Qwen3 4B Instruct")
 
     print("\nMineSight AI is ready.")
