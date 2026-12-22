@@ -68,6 +68,51 @@ def format_table(rows, label):
     return "\n".join(lines)
 
 
+def individual_production_answer(query, metadata):
+    """Match only explicit FY25 production questions."""
+    q = normalise_query(query.replace("’", "'"))
+    q = re.sub(r"\bfy\s*(?:20)?25\b", "fy25", q)
+    if "fy25" not in q or not supported_period(query):
+        return None
+
+    df = production_table(metadata)
+    if df.empty:
+        return None
+
+    matches = []
+    for row in df.itertuples():
+        commodity = row.commodity.lower()
+        name = row.operation.split(" – ")[-1]
+        subjects = [name]
+        if row.operation == SUMMARY_ROWS[row.commodity]:
+            subjects = ["BHP"]
+            if name != row.commodity:
+                subjects.append(name)
+
+        for subject in subjects:
+            s = normalise_query(subject)
+            questions = {
+                f"what was {s} {commodity} production in fy25",
+                f"how much {commodity} did {s} produce in fy25",
+                f"what was the {commodity} production at {s} in fy25",
+                f"what was {commodity} production at {s} in fy25",
+                f"what was bhp {commodity} production at {s} in fy25",
+            }
+            if q in questions:
+                matches.append((subject, row))
+
+    if len(matches) != 1:
+        return None
+
+    subject, row = matches[0]
+    return (
+        f"BHP reported **{row.fy25_production:,.1f} {row.unit}** "
+        f"of {row.commodity.lower()} production"
+        + ("" if subject == "BHP" else f" at **{subject}**")
+        + f" in FY25.\n\n{SOURCE}"
+    )
+
+
 def commodity_answer(query, metadata):
     intent = identify_query_type(query)
     if intent not in {"commodity_availability", "cross_commodity"}:
@@ -152,7 +197,9 @@ def direct_lookup(query, metadata):
             f"I can't verify figures for **{', '.join(other)}**."
         )
     else:
-        answer = commodity_answer(query, metadata)
+        answer = individual_production_answer(query, metadata)
+        if answer is None:
+            answer = commodity_answer(query, metadata)
     if answer is None:
         return None
     elapsed = perf_counter() - start
@@ -170,6 +217,16 @@ if __name__ == "__main__":
 
     records = json.loads(Path("data/processed/enriched_metadata.json").read_text(encoding="utf-8"))
     checks = [
+        ("What was BHP's copper production in FY25?", ["2,016.7 kt"]),
+        ("How much copper did Escondida produce in FY25?", ["1,304.9 kt"]),
+        ("What was copper production at Antamina in FY25?", ["118.9 kt"]),
+        ("What was BHP's iron ore production in FY25?", ["263.0 Mt"]),
+        ("How much iron ore did WAIO produce in FY25?", ["256.6 Mt"]),
+        ("What was BHP's nickel production in FY25?", ["30.2 kt"]),
+        ("What was BHP's copper production in Q4 FY25?", None),
+        ("What was BHP's copper production guidance for FY25?", None),
+        ("How much copper did Unknown Mine produce in FY25?", None),
+        ("Compare copper production at Escondida and Antamina in FY25.", None),
         ("Do you have information on iron ore?", ["263.0 Mt", "256.6 Mt", "6.4 Mt", "+34%"]),
         ("Do you have lithium data?", ["No separate production row"]),
         ("Compare iron ore and copper per mine that does both.", ["No operation"]),
