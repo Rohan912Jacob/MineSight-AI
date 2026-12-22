@@ -6,6 +6,11 @@ from src.semantic_search import load_search_data
 
 from src.multi_query_search import multi_query_search
 
+from src.query_router import (
+    identify_query_type,
+    get_document_inventory
+)
+
 from src.prompt_builder import (
     SYSTEM_PROMPT,
     build_prompt
@@ -26,6 +31,27 @@ def rag_query(
     """Retrieve relevant evidence and generate an answer."""
 
     start_time = perf_counter()
+
+    query_type = identify_query_type(query)
+
+    if query_type == "document_inventory":
+
+        answer = get_document_inventory(metadata)
+
+        elapsed = perf_counter() - start_time
+
+        return {
+            "question": query,
+            "answer": answer,
+            "sources": [],
+            "retrieval_time": elapsed,
+            "generation_time": 0,
+            "total_time": elapsed,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "tokens_per_second": 0,
+            "finish_reason": "metadata_lookup"
+        }
 
     # Step 1: Retrieve relevant documents
     results = multi_query_search(   
