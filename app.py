@@ -1,5 +1,5 @@
 import streamlit as st
-
+from src.conversation_memory import resolve_query
 from src.embeddings import load_model
 from src.semantic_search import load_search_data
 from src.rag_pipeline import rag_query
@@ -7,6 +7,7 @@ from src.ollama_manager import ensure_ollama_running
 from src.ui_components import display_assistant_response
 from src.llm import MODEL_NAME
 from src.dashboard import render_dashboard
+from src.conversational_analytics import generate_analytics_response
 
 
 st.set_page_config(
@@ -62,8 +63,6 @@ except Exception as error:
     st.error(f"Initialisation failed: {error}")
     st.stop()
 
-
-# Sidebar
 # Sidebar
 with st.sidebar:
 
@@ -216,6 +215,11 @@ query = selected_question or typed_question
 
 if query:
 
+    resolved_query = resolve_query(
+        query,
+        st.session_state.messages
+    )
+
     with st.chat_message("user"):
         st.markdown(query)
 
@@ -230,18 +234,28 @@ if query:
 
             with st.spinner("Analysing mining reports..."):
 
-                result = rag_query(
-                    query=query,
-                    model=model,
-                    embeddings=embeddings,
+                # Attempt structured numerical analysis
+                result = generate_analytics_response(
+                    query=resolved_query,
                     metadata=metadata
                 )
+
+                # Fall back to the RAG pipeline
+                if result is None:
+
+                    result = rag_query(
+                        query=resolved_query,
+                        model=model,
+                        embeddings=embeddings,
+                        metadata=metadata
+                    )
 
             display_assistant_response(result)
 
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": result["answer"],
+                "resolved_query": resolved_query,
                 "result": result
             })
 

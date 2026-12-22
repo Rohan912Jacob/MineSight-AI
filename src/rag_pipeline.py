@@ -6,9 +6,13 @@ from src.semantic_search import load_search_data
 
 from src.multi_query_search import multi_query_search
 
+from src.commodity_lookup import direct_lookup
+
 from src.query_router import (
     identify_query_type,
-    get_document_inventory
+    get_document_inventory,
+    get_company_availability,
+    get_document_page_count
 )
 
 from src.prompt_builder import (
@@ -34,9 +38,29 @@ def rag_query(
 
     query_type = identify_query_type(query)
 
-    if query_type == "document_inventory":
+    if query_type in [
+        "document_inventory",
+        "company_availability",
+        "document_page_count"
+    ]:
 
-        answer = get_document_inventory(metadata)
+        if query_type == "company_availability":
+
+            answer = get_company_availability(
+                query,
+                metadata
+            )
+
+        elif query_type == "document_page_count":
+
+            answer = get_document_page_count(
+                query,
+                metadata
+            )
+
+        else:
+
+            answer = get_document_inventory(metadata)
 
         elapsed = perf_counter() - start_time
 
@@ -52,6 +76,15 @@ def rag_query(
             "tokens_per_second": 0,
             "finish_reason": "metadata_lookup"
         }
+
+        # Handle structured commodity queries
+    structured_result = direct_lookup(
+        query,
+        metadata
+    )
+
+    if structured_result is not None:
+        return structured_result
 
     # Step 1: Retrieve relevant documents
     results = multi_query_search(   
