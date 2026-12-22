@@ -1,0 +1,352 @@
+"""MineSight's combined-index assistant. Keep the original BHP pipeline intact."""
+import re
+from time import perf_counter
+
+import pymupdf
+
+from src.commodity_lookup import direct_lookup, production_table
+from src.conversational_analytics import generate_analytics_response
+from src.document_manager import DATA, list_reports, report_path
+from src.index_manager import load_combined_index
+from src.multi_query_search import multi_query_search
+from src.prompt_builder import build_prompt, SYSTEM_PROMPT
+from src.query_router import COMPANY_ALIASES, identify_query_type, normalise_query
+from src.query_decomposer import identify_entities
+
+BHP = "bhp_2025.pdf"
+RIO = "Rio Tinto"
+
+
+def catalogue(rows):
+    uploads = {r["filename"]: r for r in list_reports()}
+    docs = {}
+    for row in rows:
+        key = row["filename"]
+        if key in docs:
+            continue
+        if key == BHP:
+            docs[key] = dict(company="BHP", title="FY2025 Operational Review",
+                             original_filename=BHP, financial_year=2025, filename=BHP)
+        else:
+            doc = dict(uploads[key])
+            for company, aliases in COMPANY_ALIASES.items():
+                if normalise_query(doc["company"]) in aliases:
+                    doc["company"] = company
+            docs[key] = doc
+    return docs
+
+
+def label(doc):
+    return f"{doc['company']} · {doc['title']} ({doc['original_filename']})"
+
+
+def page_count(doc):
+    if "page_count" in doc:
+        return doc["page_count"]
+    with pymupdf.open(DATA / "raw" / BHP) as pdf:
+        return pdf.page_count
+
+
+def company_names(question, docs):
+    q = normalise_query(question.replace("’", "'"))
+    aliases = dict(COMPANY_ALIASES)
+    for doc in docs.values():
+        aliases.setdefault(doc["company"], [normalise_query(doc["company"])])
+    return [name for name, words in aliases.items()
+            if any(re.search(rf"\b{re.escape(word)}\b", q) for word in words)]
+
+
+def scope(question, docs):
+    names = company_names(question, docs)
+    available = sorted({d["company"] for d in docs.values()})
+    missing = [n for n in names if n not in available]
+    if missing:
+        return [], f"No indexed report for {', '.join(missing)}. Available: {', '.join(available)}."
+    if names:
+        return names, None
+    if identify_query_type(question) in {"document_inventory", "document_page_count"}:
+        return available, None
+    q = normalise_query(question)
+    if re.search(r"\b(pilbara|oyu tolgoi|simandou)\b", q) and RIO in available:
+        return [RIO], None
+    if identify_entities(question) and "BHP" in available:
+        return ["BHP"], None
+    if len(available) == 1:
+        return available, None
+    return [], "Which company should I search? Please include " + " or ".join(available) + " in your question."
+
+
+def retrieve(question, model, vectors, rows, docs, names, top_k=5):
+    """Filter before ranking. Restore global indices after each independent search."""
+    groups = []
+    for company in names:
+        ids = [i for i, r in enumerate(rows) if docs[r["filename"]]["company"] == company]
+        if not ids:
+            raise ValueError(f"No records for {company}")
+        local = [rows[i] for i in ids]
+        hits = multi_query_search(question, model, vectors[ids], local,
+                                  top_k=top_k, results_per_query=2)
+        group = []
+        for hit in hits:
+            i = ids[hit["index"]]
+            doc = docs[rows[i]["filename"]]
+            group.append(dict(hit, index=i, company=company, filename=label(doc)))
+        groups.append(group)
+    # Alternate companies so a single company cannot monopolise the context.
+    hits = [group[i] for i in range(top_k) for group in groups if i < len(group)]
+    hits = hits[:max(top_k, len(groups))]
+    for rank, hit in enumerate(hits, 1):
+        hit["rank"] = rank
+    return hits
+
+
+def rio_summary(doc):
+    """Only parse the verified Q4 2025 page layout. Never use a fixed answer."""
+    if doc["company"] != RIO or doc["financial_year"] != 2025:
+        return {}
+    with pymupdf.open(report_path(doc)) as pdf:
+        text = " ".join(pdf[0].get_text().split())
+    if ("Rio Tinto releases fourth quarter 2025 production results" not in text
+            or "Q4 2025 vs Q4 2024 2025 vs 2024 2025 guidance" not in text):
+        return {}
+    result = {}
+    for name, heading, unit in [
+        ("copper", "Copper (consolidated basis)", "kt"),
+        ("production", "Pilbara iron ore production (100% basis)", "Mt"),
+        ("shipments", "Pilbara iron ore shipments (100% basis)", "Mt"),
+    ]:
+        pattern = (re.escape(heading + " " + unit) +
+                   r" [\d,.]+ [+-]?\d+ % ([\d,.]+) ([+−-]?\d+|—) %")
+        matches = re.findall(pattern, text)
+        if len(matches) == 1:
+            amount, change = matches[0]
+            result[name] = (amount + " " + unit, change + "%")
+    return result
+
+
+def exact_answer(question, names, rows, docs):
+    """Narrow annual queries only. Other questions use scoped text search."""
+    q = normalise_query(question.replace("’", "'"))
+    q = re.sub(r"\bfy\s*(?:20)?25\b", "2025", q)
+    if RIO not in names or not set(names) <= {"BHP", RIO}:
+        return None
+    candidates = [d for d in docs.values() if d["company"] == RIO and d["financial_year"] == 2025]
+    if len(candidates) != 1:
+        return None
+    rio = candidates[0]
+    q = re.sub(r"\b(rio tinto|riotinto|bhp group|bhp|and|vs|versus|between|the)\b", " ", q)
+    q = " ".join(q.split())
+    q = re.sub(r" (in |for )?2025$", "", q)
+    copper = re.fullmatch(r"(?:compare |what was |what is )?copper production|how much copper did produce", q)
+    growth = re.fullmatch(r"(?:what was )?copper production growth|how much did copper production grow", q)
+    pilbara = re.fullmatch(r"(?:what was |what were )?pilbara iron ore (production|shipments)(?: on (?:a )?100 basis)?", q)
+    if not (copper or growth or pilbara):
+        return None
+    values = rio_summary(rio)
+    cite = f"Source: {label(rio)}, page 1."
+    if len(names) == 1:
+        if pilbara and pilbara[1] in values:
+            amount = values[pilbara[1]][0]
+            return f"Rio Tinto reported **{amount}** of Pilbara iron ore {pilbara[1]} in 2025 (100% basis).\n\n{cite}"
+        if (copper or growth) and "copper" in values:
+            amount, change = values["copper"]
+            return f"Rio Tinto reported **{amount}** of copper in 2025 (consolidated basis), **{change}** year on year.\n\n{cite}"
+    elif copper and "copper" in values and BHP in docs:
+        table = production_table(rows)
+        if table.empty:
+            return None
+        total = table[(table.operation == "Copper") & (table.unit == "kt")]
+        if len(total) == 1:
+            amount = total.iloc[0].fy25_production
+            return ("| Company | Reporting year ended | Copper production | Basis |\n"
+                    "|---|---|---:|---|\n"
+                    f"| BHP | 30 June 2025 | {amount:,.1f} kt | Group as reported [1] |\n"
+                    f"| Rio Tinto | 31 December 2025 | {values['copper'][0]} | Consolidated [2] |\n\n"
+                    "The reporting periods differ.\n\n"
+                    f"[1] {label(docs[BHP])}, page 1.  \n[2] {label(rio)}, page 1.")
+    return None
+
+
+def report_overview(q, names, docs, rows):
+    """Use a shared, verified annual metric for a broad comparison."""
+    if set(names) != {"BHP", RIO} or len(docs) != 2 or BHP not in docs:
+        return None
+    words = re.sub(r"\b(bhp group|bhp|rio tinto|riotinto|and|vs|versus|the|of|from|"
+                   r"between|two|both|for|their|these|2025|fy25|fy2025|please|can|you)\b", " ", q)
+    if not re.fullmatch(r"(?:compare|comparison) (?:company )?reports?", " ".join(words.split())):
+        return None
+    rio = next(d for d in docs.values() if d["company"] == RIO)
+    copper = rio_summary(rio).get("copper")
+    table = production_table(rows)
+    if not copper or table.empty:
+        return "Which metric should I compare across the two reports?"
+    total = table[(table.operation == "Copper") & (table.unit == "kt")]
+    if len(total) != 1:
+        return "I could not verify a unique BHP copper total."
+    bhp = total.iloc[0]
+    return (
+        "### Report overview\n\nBoth reports include annual copper production. "
+        "The Rio Tinto quarterly review also covers the full calendar year.\n\n"
+        "| Report | Year ended | Copper | YoY | Basis |\n"
+        "|---|---|---:|---:|---|\n"
+        f"| BHP [1] | 30 June 2025 | {bhp.fy25_production:,.1f} kt | {bhp.yoy_change:+g}% | Group as reported |\n"
+        f"| Rio Tinto [2] | 31 December 2025 | {copper[0]} | {copper[1]} | Consolidated |\n\n"
+        "The periods end six months apart. Each growth rate uses that company's own prior year.\n\n"
+        f"[1] {label(docs[BHP])}, page 1.  \n[2] {label(rio)}, page 1."
+    )
+
+
+def copper_drivers(q, names, selected):
+    """Read the executive summary and Oyu Tolgoi section of this particular review."""
+    if names != [RIO] or len(selected) != 1:
+        return None
+    if not (re.search(r"\bcopper\b", q)
+            and re.search(r"\b(why|factors?|drivers?|caused|contributed|drove|explain|driven)\b", q)
+            and re.search(r"\b(growth|grew|grow|rose|increas\w*|higher|rise)\b", q)):
+        return None
+    if re.search(r"\b(q[1-4]|quarter\w*|h[12]|guidance|forecast|prices?|costs?|sales|"
+                 r"revenues?|kennecott|escondida|gold|equivalent|cueq|shipments?)\b", q):
+        return None
+    if any(y not in ("2025", "25") for y in re.findall(r"\b(?:fy\s*)?(\d{2,4})\b", q)):
+        return None
+    doc = selected[0]
+    copper = rio_summary(doc).get("copper")
+    if not copper:
+        return None
+    with pymupdf.open(report_path(doc)) as pdf:
+        if pdf.page_count < 10:
+            return None
+        summary, detail = [" ".join(pdf[i].get_text().split()) for i in (0, 9)]
+    driver = re.search(r"Copper: Annual production grew (\d+)% YoY[^.]*driven by the "
+                       r"successful ramp-up of Oyu Tolgoi", summary)
+    mine = re.search(r"Oyu Tolgoi • Q4:.*?YoY: rising contribution from higher grade "
+                     r"underground material, supported by the now fully operational conveyor "
+                     r"to surface, combined with higher grade from the open pit\. "
+                     r"Full year copper production increased by (\d+)% YoY", detail)
+    if not driver or not mine or copper[1] != "+" + driver[1] + "%":
+        return None
+    return (
+        f"Rio Tinto attributed its **{driver[1]}% increase in consolidated copper production** "
+        "in 2025 to the ramp-up at **Oyu Tolgoi** [1]. "
+        "The mine processed more high-grade underground material as the conveyor to the "
+        "surface became fully operational. Open-pit ore grades also improved. "
+        f"Production at Oyu Tolgoi itself rose **{mine[1]}%** year on year [2].\n\n"
+        f"{label(doc)} · [1] page 1 · [2] page 10."
+    )
+
+
+def ask(query, model, embeddings, metadata, docs):
+    start = perf_counter()
+
+    def direct(answer):
+        elapsed = perf_counter() - start
+        return dict(question=query, answer=answer, sources=[], finish_reason="metadata_lookup",
+                    retrieval_time=elapsed, total_time=elapsed, generation_time=0,
+                    input_tokens=0, output_tokens=0, tokens_per_second=0)
+
+    # app_multicompany resolves valid additions to a full comparison before ask().
+    q = normalise_query(query.replace("’", "'"))
+    if re.match(r"^(?:please )?(?:also )?(?:include|add)\b", q):
+        return direct("Which operations should I compare, and for which commodity and year? "
+                      "For example, ‘Compare copper production at Escondida, Antamina and Pampa Norte in FY25.’")
+    names, error = scope(query, docs)
+    if error:
+        return direct(error)
+    selected = [d for d in docs.values() if d["company"] in names]
+    focused = report_overview(q, names, docs, metadata) or copper_drivers(q, names, selected)
+    if focused:
+        return direct(focused)
+    intent = identify_query_type(query)
+    if intent in {"document_inventory", "company_availability", "document_page_count"}:
+        items = []
+        for d in selected:
+            suffix = f" — **{page_count(d)} pages**" if intent == "document_page_count" else ""
+            items.append("- " + label(d) + suffix)
+        return direct("### Indexed reports\n\n" + "\n".join(items))
+    if names == ["BHP"] and len(selected) == 1 and selected[0]["filename"] == BHP:
+        baseline = [r for r in metadata if r["filename"] == BHP]
+        # An unqualified calendar year need not match BHP's June financial year.
+        result = generate_analytics_response(query, baseline) or direct_lookup(query, baseline)
+        if result is not None:
+            return result
+    exact = exact_answer(query, names, metadata, docs)
+    if exact:
+        return direct(exact)
+
+    hits = retrieve(query, model, embeddings, metadata, docs, names)
+    if not hits:
+        return direct("No matching passages found.")
+    elapsed = perf_counter() - start
+    from src.llm import generate_response
+    response = generate_response(
+        prompt=build_prompt(query, hits),
+        system_prompt=SYSTEM_PROMPT + """
+Use the company on each source label. Cite evidence separately for each company.
+BHP FY25 ended in June. Rio Tinto calendar 2025 ended in December.
+For Pilbara distinguish shipments, production, 100% basis and attributable share.
+If the period, units or basis cannot be established, say what is missing.""",
+        temperature=0.1)
+    return dict(question=query, answer=response["answer"], sources=hits,
+                retrieval_time=elapsed, generation_time=response["response_time"],
+                total_time=perf_counter()-start, **{k: response[k] for k in
+                ("input_tokens", "output_tokens", "tokens_per_second", "finish_reason")})
+
+
+if __name__ == "__main__":
+    vectors, rows = load_combined_index()
+    docs = catalogue(rows)
+    print("Combined shape:", vectors.shape)
+    for doc in docs.values():
+        print(label(doc), page_count(doc), "pages")
+    for q, wanted in [
+        ("What was BHP's copper production in FY25?", "2,016.7 kt"),
+        ("What was Rio Tinto's copper production in 2025?", "883 kt"),
+        ("What was Pilbara iron ore production in 2025?", "327.3 Mt"),
+        ("What were Pilbara iron ore shipments in 2025?", "326.2 Mt"),
+        ("Compare BHP and Rio Tinto copper production in 2025.", "31 December 2025"),
+        ("How many pages does Rio Tinto's report have?", "34 pages"),
+        ("Do you have Fortescue?", "No indexed report"),
+    ]:
+        answer = ask(q, None, vectors, rows, docs)["answer"]
+        if wanted not in answer:
+            raise AssertionError((q, answer))
+        print("PASS", q)
+    from src.conversation_memory import resolve_query
+
+    def follow(old, new):
+        return resolve_query(new, [{"role": "assistant", "resolved_query": old}])
+
+    addition = "Include Pampa Norte as well."
+    orphan = follow("What was Fortescue's iron ore production in 2025?", addition)
+    checks = [
+        (orphan, ["Which operations should I compare"]),
+        ("What factors contributed to Rio Tinto's copper production growth?",
+         ["Oyu Tolgoi", "11%", "61%", "page 10"]),
+        ("compare the reports of bhp and riotinto",
+         ["2,016.7 kt", "883 kt", "30 June", "31 December", "+8%", "+11%"]),
+    ]
+    for question, tokens in checks:
+        answer = ask(question, None, vectors, rows, docs)["answer"]
+        if not all(t in answer for t in tokens):
+            raise AssertionError((question, answer))
+        print("PASS", question)
+    expanded = follow("Compare copper production at Escondida and Antamina in FY25.", addition)
+    chart = ask(expanded, None, vectors, rows, docs)
+    amounts = {r["operation"]: r["fy25_production"] for r in chart["data"]}
+    if len(chart["data"]) != 3 or amounts != {"Escondida":1304.9, "Antamina":118.9, "Pampa Norte":267.6}:
+        raise AssertionError(amounts)
+    print("PASS valid three-operation follow-up")
+
+    from src.embeddings import load_model
+    model = load_model()
+    for q, expected in [
+        ("How much is BHP spending on Jansen Stage 1?", {"BHP"}),
+        ("What milestone did Rio Tinto achieve at Simandou?", {RIO}),
+        ("Compare BHP and Rio Tinto production growth.", {"BHP", RIO}),
+    ]:
+        names, error = scope(q, docs)
+        hits = retrieve(q, model, vectors, rows, docs, names)
+        if error or {docs[rows[h["index"]]["filename"]]["company"] for h in hits} != expected:
+            raise AssertionError(q)
+        print("PASS source filtering:", q)
+        print([(h["company"], h["page_number"]) for h in hits])

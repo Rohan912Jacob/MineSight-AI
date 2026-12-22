@@ -8,6 +8,7 @@ from src.ui_components import display_assistant_response
 from src.llm import MODEL_NAME
 from src.dashboard import render_dashboard
 from src.conversational_analytics import generate_analytics_response
+from src.document_upload import render_document_manager
 
 
 st.set_page_config(
@@ -70,7 +71,8 @@ with st.sidebar:
         "Navigation",
         [
             "AI Assistant",
-            "Production Analytics"
+            "Production Analytics",
+            "Document Management"
         ],
         label_visibility="collapsed"
     )
@@ -128,6 +130,12 @@ with st.sidebar:
 if page == "Production Analytics":
 
     render_dashboard()
+
+    st.stop()
+
+if page == "Document Management":
+
+    render_document_manager(model)
 
     st.stop()
 
