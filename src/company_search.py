@@ -14,6 +14,7 @@ from src.prompt_builder import build_prompt, SYSTEM_PROMPT
 from src.query_router import COMPANY_ALIASES, identify_query_type, normalise_query
 from src.query_decomposer import identify_entities
 from src.production_lookup import lookup
+from src.production_queries import answer as sql_answer
 
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
@@ -269,10 +270,18 @@ def ask(query, model, embeddings, metadata, docs):
             suffix = f" — **{page_count(d)} pages**" if intent == "document_page_count" else ""
             items.append("- " + label(d) + suffix)
         return direct("### Indexed reports\n\nTotal indexed reports: **" + str(len(selected)) + "**\n\n" + "\n".join(items))
+    # Existing FY25 chart comparisons keep their interactive response format.
+    if names == ["BHP"] and len(selected)==1 and selected[0]["filename"] == BHP:
+        chart = generate_analytics_response(query, [r for r in metadata if r["filename"] == BHP])
+        if chart is not None:
+            return chart
+    structured = sql_answer(query, names, metadata, docs)
+    if structured:
+        return dict(direct(structured), engine="sqlite")
     if names == ["BHP"] and len(selected) == 1 and selected[0]["filename"] == BHP:
         baseline = [r for r in metadata if r["filename"] == BHP]
         # An unqualified calendar year need not match BHP's June financial year.
-        result = generate_analytics_response(query, baseline) or direct_lookup(query, baseline)
+        result = direct_lookup(query, baseline)
         if result is not None:
             return result
     exact = exact_answer(query, names, metadata, docs)
@@ -296,6 +305,7 @@ If the period, units or basis cannot be established, say what is missing.""",
         hits, query)
     return dict(question=query, answer=response["answer"], sources=hits,
                 validation=response["validation"],
+                rejected_drafts=response.get("rejected_drafts", []),
                 retrieval_time=elapsed, generation_time=response["response_time"],
                 total_time=perf_counter()-start, **{k: response[k] for k in
                 ("input_tokens", "output_tokens", "tokens_per_second", "finish_reason")})

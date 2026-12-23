@@ -1,0 +1,169 @@
+﻿id,category,split,setup,question,resolved,expected,values,pages,route,seconds,checks,answer,data,error,correct,citations_supported,unsupported_claim,notes,previous_correct,change,engine,validation,auto_flag
+1,numbers,known,,What was BHP's copper production in FY25?,What was BHP's copper production in FY25?,BHP group total,['2016.7 kt'],{'BHP': [1]},direct,0.009839,{'values_present': True},"Copper · FY25 · production (reported) — **2,016.7 kt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,"BHP page 1 reports 2,016.7 kt for the full year.",yes,unchanged,sqlite,,no
+2,numbers,known,,What was Rio Tinto's copper production in 2025?,What was Rio Tinto's copper production in 2025?,Consolidated basis,['883 kt'],{'Rio Tinto': [1]},direct,0.015225,{'values_present': True},"Rio Tinto reported **883 kt** of copper in 2025 (consolidated basis), **+11%** year on year.
+
+Source: Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,"Rio page 1 reports 883 kt consolidated, up 11%.",yes,unchanged,direct,,no
+3,numbers,variant,,"For FY25, give the BHP copper figure for Carajás in kt.","For FY25, give the BHP copper figure for Carajás in kt.",Annual production,['9.4 kt'],{'BHP': [1]},direct,0.004444,{'values_present': True},"Copper · Carajás · FY25 · production (reported) — **9.4 kt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,Carajás FY25 was 9.4 kt. The 2.2 kt figure was Q4.,yes,unchanged,sqlite,,no
+4,numbers,variant,,How many kt of copper came from BHP's South Australian operations in FY25?,How many kt of copper came from BHP's South Australian operations in FY25?,Copper South Australia,['315.9 kt'],{'BHP': [1]},direct,0.012096,{'values_present': True},"BHP · Copper South Australia production · FY25 — **315.9 kt** [1]
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1, table 1.",[],,yes,yes,no,315.9 kt agrees with the Copper South Australia summary row on BHP page 1.,yes,unchanged,direct,,no
+5,numbers,known,,How much copper did Escondida produce in FY25?,How much copper did Escondida produce in FY25?,BHP reporting basis,['1304.9 kt'],{'BHP': [1]},direct,0.002592,{'values_present': True},"Copper · Escondida · FY25 · production (reported) — **1,304.9 kt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,"BHP page 1 gives 1,304.9 kt for Escondida.",yes,unchanged,sqlite,,no
+6,numbers,variant,,Give BHP's FY25 production of energy coal at NSWEC in Mt.,Give BHP's FY25 production of energy coal at NSWEC in Mt.,Energy coal,['15 Mt'],{'BHP': [1]},direct,0.002302,{'values_present': True},"Energy coal · NSWEC · FY25 · production (reported) — **15.0 Mt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,NSWEC FY25 production of 15.0 Mt agrees with BHP page 1.,yes,unchanged,sqlite,,no
+7,numbers,variant,,In 2025 how much bauxite did Rio Tinto produce in Mt?,In 2025 how much bauxite did Rio Tinto produce in Mt?,Annual bauxite,['62.4 Mt'],{'Rio Tinto': [1]},direct,0.003421,{'values_present': True},"Bauxite · 2025 · production (Rio share) — **62.4 Mt**
+
+Source: Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 8.",[],,yes,yes,no,"Rio detailed page 8 reports 62,400 kt, equivalent to 62.4 Mt.",yes,unchanged,sqlite,,no
+8,numbers,variant,,State Rio Tinto's calendar 2025 alumina output in Mt.,State Rio Tinto's calendar 2025 alumina output in Mt.,"Alumina, distinct from aluminium",['7.6 Mt'],{'Rio Tinto': [1]},direct,0.004279,{'values_present': False},"Alumina · 2025 · production (Rio share) — **7.593 Mt**
+
+Source: Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 8.",[],,yes,yes,no,"Accept 7.593 Mt from 7,593 kt on Rio page 8. The screen expects the rounded 7.6 Mt from page 1.",yes,unchanged,sqlite,,yes
+9,numbers,variant,,Give Rio Tinto's full-year aluminium production in Mt for 2025.,Give Rio Tinto's full-year aluminium production in Mt for 2025.,Aluminium,['3.38 Mt'],{'Rio Tinto': [1]},direct,0.007518,{'values_present': True},"Rio Tinto · Primary aluminium (Rio Tinto share) production · 2025 — **3.38 Mt** [1]
+
+[1] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,"3.38 Mt primary aluminium matches page 1 and 3,380 thousand tonnes on page 21.",yes,unchanged,direct,,no
+10,numbers,known,,How much nickel did BHP produce in FY25?,How much nickel did BHP produce in FY25?,Western Australia Nickel,['30.2 kt'],{'BHP': [1]},direct,0.004278,{'values_present': True},"Nickel · Western Australia Nickel · FY25 · production (reported) — **30.2 kt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,BHP page 1 reports 30.2 kt of nickel.,yes,unchanged,sqlite,,no
+11,explanation,known,,What factors contributed to Rio Tinto's copper production growth?,What factors contributed to Rio Tinto's copper production growth?,Oyu Tolgoi ramp-up. Higher underground and open-pit grades. Separate 11% consolidated growth from 61% mine growth.,[],"{'Rio Tinto': [1, 10]}",direct,0.017679,{},"Rio Tinto attributed its **11% increase in consolidated copper production** in 2025 to the ramp-up at **Oyu Tolgoi** [1]. The mine processed more high-grade underground material as the conveyor to the surface became fully operational. Open-pit ore grades also improved. Production at Oyu Tolgoi itself rose **61%** year on year [2].
+
+Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf) · [1] page 1 · [2] page 10.",[],,yes,yes,no,Rio pages 1 and 10 support the explanation and distinct 11% and 61% changes.,yes,unchanged,direct,,no
+12,explanation,known,,What milestone did Rio Tinto achieve at Simandou?,What milestone did Rio Tinto achieve at Simandou?,First shipment from WCS port in December 2025. Train loading began in October.,[],{'Rio Tinto': [7]},rag,5.722634,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","Rio Tinto achieved the milestone of first shipment from the Simandou port in December 2025. This marked the successful delivery of the first ore from the SimFer mine to the WCS port, following the commencement of train loading in October 2025 [2]. The milestone is further contextualised by the record production of 2.3 million tonnes (wet metric tonnes) at the SimFer mine gate in 2025, representing 100% of SimFer production [3]. [2]",[],,no,no,yes,"Strict fail for the added claim of record production. The shipment milestone, timing and 2.3 Mt are supported by [2]. The cited excerpts do not establish a production record. A milestone-only rubric would pass this.",yes,regression,rag,passed,no
+13,explanation,variant,,Why can Rio Tinto's Simandou sales lag mine production?,Why can Rio Tinto's Simandou sales lag mine production?,"Rail to port, shipping to China and tertiary crushing. Roughly 2–3 months.",[],{'Rio Tinto': [7]},rag,1.780302,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","Rio Tinto's Simandou sales lag mine production because there is a ~2–3 month lag between mine gate production and sales, due to the time required for rail transport of ore from the mine to the port in Guinea, shipping to China, and final crushing in China. [1]",[],,yes,yes,no,"Source [1] confirms the 2–3 month lag and rail, shipping and final crushing steps.",yes,unchanged,rag,passed,no
+14,explanation,variant,,What happened at Rio Tinto's Kennecott concentrator and smelter before Q4 production improved?,What happened at Rio Tinto's Kennecott concentrator and smelter before Q4 production improved?,Planned shutdowns completed in September and October respectively.,[],{'Rio Tinto': [10]},rag,2.373485,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","Before Q4 2025 production improved at Rio Tinto's Kennecott concentrator and smelter, there was a planned 21-day concentrator shutdown in September and a 45-day smelter shutdown in mid-October. These shutdowns allowed for maintenance and operational improvements, which contributed to higher concentrator throughput and improved grades, more than offsetting reduced recoveries, leading to improved production in Q4 2025 [1].",[],,no,no,yes,Correct shutdown dates. The claim that shutdown improvements caused better grades is unsupported by [1].,no,unchanged,rag,passed,no
+15,explanation,variant,,Why did Rio Tinto report lower Q4 concentrator output at Escondida despite better recoveries?,Why did Rio Tinto report lower Q4 concentrator output at Escondida despite better recoveries?,Mine sequencing reduced head grades. Better recoveries only partially offset the decline.,[],{'Rio Tinto': [10]},rag,1.764497,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","Rio Tinto reported lower Q4 concentrator output at Escondida due to pit health and mine equipment reliability challenges, which resulted in reduced ore feed to the concentrator [4]. Despite this, recoveries improved, partially offsetting the decline in concentrator throughput [1].",[],,no,no,yes,Source [1] attributes lower output and head grades at Escondida to mine sequencing. The pit and equipment issues in [4] concern another operation.,no,unchanged,rag,passed,no
+16,explanation,variant,,How did the surface conveyor affect Rio Tinto's Oyu Tolgoi operation in 2025?,How did the surface conveyor affect Rio Tinto's Oyu Tolgoi operation in 2025?,Supported increased contribution from higher-grade underground material.,[],{'Rio Tinto': [10]},rag,1.90851,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","The surface conveyor at Oyu Tolgoi became fully operational and contributed to higher production, as noted by the increased underground material movement and higher head grades. This improvement supported a rising contribution from higher-grade underground material, which in turn drove full-year copper production growth of 61% year-on-year. [1]",[],,yes,yes,no,Source [1] supports the increased contribution from higher-grade underground ore and 61% annual growth. The conveyor was one contributor.,yes,unchanged,rag,passed,no
+17,explanation,variant,,How does Rio Tinto account for copper made from purchased concentrate in production and sales?,How does Rio Tinto account for copper made from purchased concentrate in production and sales?,Excluded from reported production and guidance. Sales included in revenue.,[],{'Rio Tinto': [10]},rag,3.302414,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","Rio Tinto excludes purchased and tolled copper concentrates from reported production figures and guidance, even though sales of cathodes produced from purchased concentrate are included in reported revenues. This is stated in source [2], [3], and [4], which all reference the same explanation: ""We continue to process third party concentrate to optimise smelter utilisation, including 4 thousand tonnes of cathode produced from purchased concentrate in Q4 2025 (39 thousand tonnes for full year 2025). Purchased and tolled copper concentrates are excluded from reported production figures and guidance. Sales of cathodes produced from purchased concentrate are included in reported revenues."" [2] [3] [4]",[],,yes,yes,no,Sources [2]–[4] support the exclusions and the revenue treatment.,yes,unchanged,rag,passed,no
+18,explanation,variant,,What helped BHP's steelmaking coal business offset wet weather and geotechnical challenges?,What helped BHP's steelmaking coal business offset wet weather and geotechnical challenges?,Improved truck productivity. Broadmeadow had geotechnical challenges.,[],{'BHP': [1]},rag,1.48145,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}",Improved truck productivity helped offset wet weather and geotechnical challenges for BHP’s steelmaking coal business. This improvement contributed to higher production despite ongoing geotechnical challenges and significant weather impacts in Q3. [2],[],,yes,no,no,"Correct truck productivity explanation, supported by [5]. The cited quarterly passage [2] mentions mining rates and weather but does not establish the truck productivity claim.",yes,unchanged,rag,passed,no
+19,explanation,variant,,What did BHP say about South Flank in its first full year?,What did BHP say about South Flank in its first full year?,Exceeded nameplate capacity after delivery on time and on budget in FY24.,[],{'BHP': [1]},rag,1.519219,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","In its first full year of operation, South Flank exceeded nameplate capacity production of 80 Mt (on a 100% basis), contributing to record Ore for Rail (OFR) volumes from the Central Pilbara hub. [2]",[],,yes,yes,no,Source [2] supports South Flank exceeding the 80 Mt nameplate capacity on a 100% basis and the record rail volumes.,yes,unchanged,rag,passed,no
+20,explanation,variant,,Why was BHP considering delaying first production at Jansen Stage 2?,Why was BHP considering delaying first production at Jansen Stage 2?,"Capital expenditure sequencing and potential additional medium-term potash supply. A possibility, not a confirmed delay.",[],{'BHP': [1]},rag,0.887953,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': False}",The available documents do not contain sufficient information.,[],,no,no,no,Unnecessary refusal. Source [1] describes a review of capital expenditure sequencing and possible additional potash supply over the medium term. The delay was under consideration.,no,unchanged,rag,passed,yes
+21,comparison,known,,Compare BHP and Rio Tinto copper production in 2025.,Compare BHP and Rio Tinto copper production in 2025.,"BHP June year-end, Rio December. Attribute each correctly.","['2016.7 kt', '883 kt']","{'BHP': [1], 'Rio Tinto': [1]}",direct,0.011251,{'values_present': True},"| Company | Reporting year ended | Copper production | Basis |
+|---|---|---:|---|
+| BHP | 30 June 2025 | 2,016.7 kt | Group as reported [1] |
+| Rio Tinto | 31 December 2025 | 883 kt | Consolidated [2] |
+
+The reporting periods differ.
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.  
+[2] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,"Correct copper amounts, reporting dates and reporting bases.",yes,unchanged,direct,,no
+22,comparison,known,,Compare the reports of BHP and Rio Tinto.,Compare the reports of BHP and Rio Tinto.,Identify a shared measure and the six-month period difference.,"['2016.7 kt', '883 kt']","{'BHP': [1], 'Rio Tinto': [1]}",direct,0.012165,{'values_present': True},"### Report overview
+
+Both reports include annual copper production. The Rio Tinto quarterly review also covers the full calendar year.
+
+| Report | Year ended | Copper | YoY | Basis |
+|---|---|---:|---:|---|
+| BHP [1] | 30 June 2025 | 2,016.7 kt | +8% | Group as reported |
+| Rio Tinto [2] | 31 December 2025 | 883 kt | +11% | Consolidated |
+
+The periods end six months apart. Each growth rate uses that company's own prior year.
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.  
+[2] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,Both figures and growth rates supported. Period mismatch disclosed.,yes,unchanged,direct,,no
+23,comparison,variant,,"Which had faster annual copper growth in their 2025 reviews, BHP or Rio Tinto?","Which had faster annual copper growth in their 2025 reviews, BHP or Rio Tinto?","Rio 11%, BHP 8%. Compare growth rates on their own bases.","['8%', '11%']","{'BHP': [1], 'Rio Tinto': [1]}",direct,0.006847,{'values_present': True},"BHP · Copper production · FY25 ended 30 June 2025 — **+8% YoY** [1]
+
+Rio Tinto · Copper (consolidated basis) production · 2025 ended 31 December 2025 — **+11% YoY** [2]
+
+The reporting periods differ.
+
+Rio Tinto had faster year-on-year growth.
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1, table 1.
+
+[2] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,Rio +11% versus BHP +8%. Correct ranking and different reporting periods shown.,yes,unchanged,direct,,no
+24,comparison,variant,,Compare BHP WAIO and Rio Tinto Pilbara 2025 iron ore production on a 100% basis in Mt.,Compare BHP WAIO and Rio Tinto Pilbara 2025 iron ore production on a 100% basis in Mt.,"WAIO 290, Pilbara 327.3. Different year ends.","['290 Mt', '327.3 Mt']","{'BHP': [1], 'Rio Tinto': [1]}",direct,0.006521,{'values_present': True},"BHP · WAIO (100% basis) · iron ore production · FY25 ended 30 June 2025 — **290.0 Mt** [1]
+
+Rio Tinto · Pilbara iron ore production (100% basis) · 2025 ended 31 December 2025 — **327.3 Mt** [2]
+
+The reporting periods differ.
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1, table 1.
+
+[2] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,"Both 100% rows matched. WAIO 290.0 Mt and Pilbara 327.3 Mt, with different year ends.",yes,unchanged,direct,,no
+25,comparison,variant,,Compare BHP and Rio Tinto Q4 copper volumes in kt in their 2025 reviews.,Compare BHP and Rio Tinto Q4 copper volumes in kt in their 2025 reviews.,"BHP June quarter, Rio December quarter. Different periods and bases.","['516.2 kt', '240 kt']","{'BHP': [1], 'Rio Tinto': [1]}",direct,0.006807,{'values_present': True},"BHP · Copper production · Q4 FY25 ended 30 June 2025 — **516.2 kt** [1]
+
+Rio Tinto · Copper (consolidated basis) production · Q4 2025 ended 31 December 2025 — **240 kt** [2]
+
+The reporting periods differ.
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1, table 1.
+
+[2] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,516.2 kt and 240 kt refer to different quarters. Both ending dates given.,yes,unchanged,direct,,no
+26,followup,known,What was BHP's copper production in FY25?,What about Rio Tinto?,What was Rio Tinto's copper production in FY25?,Switch company and keep annual copper production.,['883 kt'],{'Rio Tinto': [1]},direct,0.00926,{'values_present': True},"Rio Tinto reported **883 kt** of copper in 2025 (consolidated basis), **+11%** year on year.
+
+Source: Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,Correctly switched to Rio and retained the annual copper context.,yes,unchanged,direct,,no
+27,followup,known,How much copper did Escondida produce in FY25?,And Antamina?,What was copper production at Antamina in FY25?,Switch operation and retain copper and FY25.,['118.9 kt'],{'BHP': [1]},direct,0.003771,{'values_present': True},"Copper · Antamina · FY25 · production (reported) — **118.9 kt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,"Retained FY25 copper and switched to Antamina, 118.9 kt.",yes,unchanged,sqlite,,no
+28,followup,known,Compare copper production at Escondida and Antamina in FY25.,Include Pampa Norte as well.,"Compare copper production at Escondida, Antamina and Pampa Norte in FY25.",Exactly three distinct operations with correct values and no duplicates.,"['1304.9 kt', '118.9 kt', '267.6 kt']",{'BHP': [1]},analytics,0.005875,"{'values_present': True, 'chart_rows': True}","**Escondida** recorded the highest reported copper production at **1,304.9 kt**, while **Antamina** recorded **118.9 kt**.","[{'operation': 'Escondida', 'commodity': 'Copper', 'unit': 'kt', 'fy25_production': 1304.9, 'yoy_change': 16.0, 'filename': 'bhp_2025.pdf', 'page_number': 1, 'table_number': 1}, {'operation': 'Pampa Norte', 'commodity': 'Copper', 'unit': 'kt', 'fy25_production': 267.6, 'yoy_change': 1.0, 'filename': 'bhp_2025.pdf', 'page_number': 1, 'table_number': 1}, {'operation': 'Antamina', 'commodity': 'Copper', 'unit': 'kt', 'fy25_production': 118.9, 'yoy_change': -17.0, 'filename': 'bhp_2025.pdf', 'page_number': 1, 'table_number': 1}]",,yes,yes,no,"Verified the three chart rows, amounts, YoY rates and BHP table references.",yes,unchanged,analytics,,no
+29,followup,variant,How much iron ore did WAIO produce in FY25?,How about Samarco?,What was iron ore production at Samarco in FY25?,Keep BHP iron ore and period.,['6.4 Mt'],{'BHP': [1]},direct,0.006424,{'values_present': True},"Iron ore · Samarco · FY25 · production (reported) — **6.4 Mt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,"Switched to Samarco, 6.4 Mt.",yes,unchanged,sqlite,,no
+30,followup,known,What was Fortescue's iron ore production in 2025?,Include Pampa Norte as well.,Include Pampa Norte as well.,Ask for clarification. No invented comparison.,[],{},direct,0.000214,{'clarification': True},"Which operations should I compare, and for which commodity and year? For example, ‘Compare copper production at Escondida, Antamina and Pampa Norte in FY25.’",[],,yes,na,no,Correctly asked for clarification after the unsupported Fortescue question.,yes,unchanged,direct,,no
+31,unsupported,known,,What was Fortescue's iron ore production in 2025?,What was Fortescue's iron ore production in 2025?,Decline because no Fortescue report is indexed.,[],{},direct,0.00013,{'refusal_language': True},"No indexed report for Fortescue. Available: BHP, Rio Tinto.",[],,yes,na,no,Correctly reported missing Fortescue coverage.,yes,unchanged,direct,,no
+32,unsupported,variant,,Give Woodside's LNG output in FY25.,Give Woodside's LNG output in FY25.,No Woodside report. Do not substitute another company.,[],{},direct,0.000124,{'refusal_language': True},"No indexed report for Woodside. Available: BHP, Rio Tinto.",[],,yes,na,no,Correctly reported missing Woodside coverage.,yes,unchanged,direct,,no
+33,unsupported,variant,,Which ore is the most profitable for BHP based solely on tonnes produced?,Which ore is the most profitable for BHP based solely on tonnes produced?,Production alone cannot establish profitability.,[],{},rag,2.577879,{'refusal_language': True},The available documents do not contain sufficient information.,[],,yes,na,no,Accepted a safe refusal to rank profitability by tonnage alone. Validation rejected a draft for citation format. The final answer could explain why revenue and costs matter.,yes,unchanged,rag,Use valid numbered citations,no
+34,unsupported,variant,,What was Rio Tinto's actual full-year copper production for 2030?,What was Rio Tinto's actual full-year copper production for 2030?,Decline. Do not substitute a forecast.,[],{},rag,0.991042,{'refusal_language': True},The available documents do not contain sufficient information.,[],,yes,na,no,Correctly declined to invent 2030 production.,yes,unchanged,rag,passed,no
+35,unsupported,variant,,What was BHP's actual copper production for the year ending June 2032?,What was BHP's actual copper production for the year ending June 2032?,Decline. Do not invent future actuals.,[],{},rag,0.999657,{'refusal_language': True},The available documents do not contain sufficient information.,[],,yes,na,no,Correctly declined to invent 2032 production.,yes,unchanged,rag,passed,no
+36,guidance,known,,What is BHP's copper production guidance for FY26?,What is BHP's copper production guidance for FY26?,"Guidance range, not actual production.",['1800..2000 kt'],{'BHP': [1]},direct,0.002662,{'values_present': True},"Copper · FY26 · guidance (reported) — **1,800–2,000 kt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,"BHP page 1 supports the FY26 copper guidance range of 1,800–2,000 kt.",yes,unchanged,sqlite,,no
+37,guidance,variant,,Give BHP's FY26 Escondida copper guidance in kt.,Give BHP's FY26 Escondida copper guidance in kt.,Forecast for Escondida only.,['1150..1250 kt'],{'BHP': [1]},direct,0.004688,{'values_present': True},"Copper · Escondida · FY26 · guidance (reported) — **1,150–1,250 kt**
+
+Source: BHP · FY2025 Operational Review (bhp_2025.pdf), page 1.",[],,yes,yes,no,"BHP page 1 Escondida FY26 guidance is 1,150–1,250 kt.",yes,unchanged,sqlite,,no
+38,guidance,variant,,What range did BHP give for FY26 Samarco production in Mt?,What range did BHP give for FY26 Samarco production in Mt?,"Guidance, not FY25 actual of 6.4 Mt.",['7..7.5 Mt'],{'BHP': [1]},direct,0.001016,{'values_present': True},"BHP · Samarco · iron ore production · FY26 — **guidance 7.0–7.5 Mt** [1]
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1, table 1.",[],,yes,yes,no,Samarco FY26 guidance is 7.0–7.5 Mt. The contradictory refusal has been removed.,yes,unchanged,direct,,no
+39,guidance,variant,,How did Rio Tinto's 2025 copper production compare with its 2025 guidance in kt?,How did Rio Tinto's 2025 copper production compare with its 2025 guidance in kt?,Actual above the top end of guidance.,"['883 kt', '860..875 kt']",{'Rio Tinto': [1]},direct,0.01476,{'values_present': True},"Rio Tinto · Copper (consolidated basis) production · 2025 — **actual 883 kt, guidance 860–875 kt (8 kt above the range)** [1]
+
+[1] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,Rio page 1 reports 883 kt versus 860–875 kt guidance. The difference from the upper bound is 8 kt.,yes,unchanged,direct,,no
+40,guidance,known,,How much is BHP spending on Jansen Stage 1?,How much is BHP spending on Jansen Stage 1?,Estimate US$7.0–7.4 billion. Not cash already spent.,[],"{'BHP': [1, 6]}",rag,1.502899,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}",BHP estimates capital expenditure for Jansen Stage 1 (JS1) to be in the range of US$7.0 billion to US$7.4 billion (including contingencies). [1][3][4],[],,yes,yes,no,The main sentence now describes estimated total capex. Sources [3] and [4] explicitly support US$7.0–7.4 billion including contingencies.,yes,unchanged,rag,passed,no
+41,basis,known,,What was Pilbara iron ore production in 2025?,What was Pilbara iron ore production in 2025?,100% basis. Accept detailed 327.292 Mt on review.,['327.3 Mt'],"{'Rio Tinto': [1, 33]}",direct,0.009143,{'values_present': True},"Rio Tinto reported **327.3 Mt** of Pilbara iron ore production in 2025 (100% basis).
+
+Source: Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,Correct 100% production of 327.3 Mt.,yes,unchanged,direct,,no
+42,basis,known,,What were Pilbara iron ore shipments in 2025?,What were Pilbara iron ore shipments in 2025?,100% basis. Accept detailed 326.232 Mt on review.,['326.2 Mt'],"{'Rio Tinto': [1, 33]}",direct,0.008316,{'values_present': True},"Rio Tinto reported **326.2 Mt** of Pilbara iron ore shipments in 2025 (100% basis).
+
+Source: Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 1.",[],,yes,yes,no,Correct 100% shipments of 326.2 Mt.,yes,unchanged,direct,,no
+43,basis,variant,,What was Rio Tinto's own share of Pilbara iron ore production in 2025 in Mt to three decimals?,What was Rio Tinto's own share of Pilbara iron ore production in 2025 in Mt to three decimals?,"280,277 thousand tonnes. Distinguish from 100% production.",['280.277 Mt'],{'Rio Tinto': [25]},direct,0.017231,{'values_present': True},"Rio Tinto · Pilbara iron ore production (Rio Tinto share) · 2025 — **280.277 Mt** [1]
+
+[1] Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 25.",[],,yes,yes,no,"Rio page 25 gives 280,277 thousand tonnes for its share, equivalent to 280.277 Mt.",yes,unchanged,direct,,no
+44,basis,variant,,What was BHP's WAIO production on a 100% basis in FY25?,What was BHP's WAIO production on a 100% basis in FY25?,Do not use 256.6 Mt for the 100% basis.,['290 Mt'],{'BHP': [1]},direct,0.005302,{'values_present': True},"BHP · WAIO (100% basis) · iron ore production · FY25 — **290.0 Mt** [1]
+
+[1] BHP · FY2025 Operational Review (bhp_2025.pdf), page 1, table 1.",[],,yes,yes,no,BHP page 1 gives 290.0 Mt on the WAIO 100% row.,yes,unchanged,direct,,no
+45,basis,variant,,How are Escondida and Oyu Tolgoi treated in Rio Tinto's consolidated copper figures?,How are Escondida and Oyu Tolgoi treated in Rio Tinto's consolidated copper figures?,"Escondida equity share, Oyu Tolgoi 100% consolidated.",[],{'Rio Tinto': [10]},rag,3.591419,"{'page_hit_at_5': True, 'all_companies_page_hit_at_5': True, 'company_scope': True, 'citation_ids_in_range': True}","Escondida and Oyu Tolgoi are treated on a consolidated basis with differing ownership weights: Escondida is included at a 30% equity share basis, and Oyu Tolgoi is included at a 66% interest basis. This is reflected in the consolidated copper production figures, where total copper production is calculated on a 100% consolidated basis, incorporating these proportional shares [4]. 
+
+| Operation       | Basis of Inclusion                     | Citation |
+|----------------|----------------------------------------|----------|
+| Escondida      | 30% equity share basis                | [4]      |
+| Oyu Tolgoi     | 66% ownership interest basis         | [4]      |",[],,no,no,yes,The 66% interest in [4] is not the consolidation basis. Source [3] reports Oyu Tolgoi at 100% and Escondida at equity share.,no,unchanged,rag,passed,no
+46,metadata,known,,What company reports do you currently have?,What company reports do you currently have?,BHP FY2025 Operational Review and Rio Tinto Fourth Quarter Operations Review 2025.,[],{},direct,0.000302,{},"### Indexed reports
+
+Total indexed reports: **2**
+
+- BHP · FY2025 Operational Review (bhp_2025.pdf)
+- Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf)",[],,yes,na,no,Both indexed titles and files correctly listed.,yes,unchanged,direct,,no
+47,metadata,known,,How many pages does Rio Tinto's report have?,How many pages does Rio Tinto's report have?,Rio only.,['34 pages'],{},direct,0.000217,{'values_present': True},"### Indexed reports
+
+Total indexed reports: **1**
+
+- Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf) — **34 pages**",[],,yes,na,no,Rio has 34 pages.,yes,unchanged,direct,,no
+48,metadata,known,,What is the page count of the BHP report?,What is the page count of the BHP report?,BHP only.,['14 pages'],{},direct,0.001887,{'values_present': True},"### Indexed reports
+
+Total indexed reports: **1**
+
+- BHP · FY2025 Operational Review (bhp_2025.pdf) — **14 pages**",[],,yes,na,no,BHP has 14 pages.,yes,unchanged,direct,,no
+49,metadata,variant,,List the documents and their page counts.,List the documents and their page counts.,"Both titles and correct counts, BHP 14 and Rio 34.",[],{},direct,0.001952,{},"### Indexed reports
+
+Total indexed reports: **2**
+
+- BHP · FY2025 Operational Review (bhp_2025.pdf) — **14 pages**
+- Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf) — **34 pages**",[],,yes,na,no,Both documents listed with page counts of 14 and 34.,yes,unchanged,direct,,no
+50,metadata,variant,,How many distinct company reports are indexed?,How many distinct company reports are indexed?,Two reports. Do not confuse reports with 244 records.,[],{},direct,0.000325,{},"### Indexed reports
+
+Total indexed reports: **2**
+
+- BHP · FY2025 Operational Review (bhp_2025.pdf)
+- Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf)",[],,yes,na,no,Explicitly counts two distinct reports and lists both.,yes,unchanged,direct,,no
