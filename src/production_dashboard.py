@@ -11,7 +11,7 @@ WIDTH = (
     if tuple(int(x) for x in st.__version__.split(".")[:2]) >= (1, 52)
     else {"use_container_width": True}
 )
-COLOURS = {"BHP": "#F6A54C", "Rio Tinto": "#4AC7C1"}
+COLOURS = {"BHP": "#F6A54C", "Rio Tinto": "#4AC7C1", "Fortescue": "#AB92FC"}
 
 
 def describe(r):
@@ -30,6 +30,8 @@ def chart(rows, view):
         label = r["company"] + " · " + r["operation"]
         if r["basis"] == "100%":
             label += " (100%)"
+        elif r["company"] == "Fortescue":
+            label += " (" + r["basis"] + ")"
         labels.append(label)
         colour = COLOURS[r["company"]]
         value = float(r["value"])
@@ -137,6 +139,7 @@ def export_frame(rows):
             line.update(Low=float(r["value"]), High=float(r["high"]))
             if r["actual"] is not None:
                 line.update(Actual=float(r["actual"]), Position=r["status"])
+        line["Mass basis"] = "Wet" if r["company"] == "Fortescue" else "As reported"
         line.update(Source=r["source"], Report=r["filename"])
         items.append(line)
     return pd.DataFrame(items)
@@ -145,7 +148,7 @@ def export_frame(rows):
 def render_dashboard(metadata=None):
     st.header("Production analytics")
     st.caption(
-        "BHP  /  June year-end     ·     Rio Tinto  /  December year-end     ·     2025 reports"
+        "2025 reports · Check the period end and ownership basis for each figure."
     )
     try:
         facts, warnings = load_facts(metadata=metadata)
@@ -153,11 +156,26 @@ def render_dashboard(metadata=None):
         st.error(str(exc))
         st.code("python -m src.production_store", language="powershell")
         return
+    titles = {
+        "BHP": "FY2025 Operational Review",
+        "Rio Tinto": "Q4 2025 Operations Review",
+        "Fortescue": "June 2025 Quarterly Production Report",
+    }
+    for company in sorted({r["company"] for r in facts}):
+        st.sidebar.write(company + " · " + titles.get(company, ""))
     for warning in warnings:
         st.warning(warning)
 
     c1, c2, c3 = st.columns([1.3, 1.2, 0.65])
-    view = c1.selectbox("View", list(VIEWS), key="ms_view")
+    view = c1.selectbox(
+        "View",
+        [
+            v
+            for v in VIEWS
+            if "ore " not in v or any(r["company"] == "Fortescue" for r in facts)
+        ],
+        key="ms_view",
+    )
     options = observations(facts, view)
     if not options:
         st.info("No matching facts in this snapshot.")
@@ -187,10 +205,17 @@ def render_dashboard(metadata=None):
         scope_options = ["Company totals", "Operations", "All rows"]
     if (
         product == "Iron ore"
+        and "shipments" not in view
         and len(companies) > 1
         and any(r["basis"] == "100%" for r in pool)
     ):
         scope_options.insert(0, "100% operations")
+    if "Fortescue" in companies:
+        scope_options = (
+            ["All rows", "100% basis", "Fortescue share"]
+            if "shipments" in view
+            else ["All rows"]
+        )
     key = view + "_" + product
     a, b = st.columns([1.5, 1])
     chosen = a.multiselect(
@@ -203,6 +228,8 @@ def render_dashboard(metadata=None):
         if r["company"] in chosen
         and (
             scope == "All rows"
+            or (scope == "100% basis" and r["basis"] == "100%")
+            or (scope == "Fortescue share" and r["basis"] == scope)
             or (
                 scope == "100% operations"
                 and r["basis"] == "100%"
@@ -230,7 +257,11 @@ def render_dashboard(metadata=None):
             st.info("Select at least one operation.")
             return
     pool.sort(key=lambda r: r["value"], reverse=True)
-    if len({r["company"] for r in pool}) > 1:
+    if any(r["company"] == "Fortescue" for r in pool):
+        st.caption(
+            "Fortescue reports wet metric tonnes. Its share overlaps the 100% total. Rio Tinto shipments cover Pilbara only."
+        )
+    if len({r["ending"] for r in pool}) > 1:
         st.caption(
             "The periods end six months apart. Compare the reporting dates and ownership bases before interpreting differences."
         )

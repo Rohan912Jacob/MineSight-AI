@@ -18,6 +18,10 @@ VIEWS = {
     "2025 vs guidance": ("guidance", "annual"),
     "2026 guidance": ("guidance", "next"),
     "Annual shipments": ("shipments", "annual"),
+    "Annual ore mined": ("ore mined","annual"),
+    "Q4 ore mined": ("ore mined","quarter"),
+    "Annual ore processed": ("ore processed","annual"),
+    "Q4 ore processed": ("ore processed","quarter"),
     "Q4 shipments": ("shipments", "quarter"),
 }
 
@@ -147,7 +151,7 @@ def load_facts(path=DB, metadata=None):
 
 
 def yr(company, when):
-    y = "FY" if company == "BHP" else "20"
+    y = "FY" if company in ("BHP","Fortescue") else "20"
     return ("Q4 " if when == "quarter" else "") + y + ("26" if when == "next" else "25")
 
 
@@ -213,7 +217,7 @@ def observations(facts, view, target="kt"):
                 if match["page"] != f["page"]:
                     source += f" · actual p. {match['page']}"
                 detail += "\n\nActual\n" + match["evidence"]
-        ending = ("30 Jun " if f["company"] == "BHP" else "31 Dec ") + (
+        ending = ("30 Jun " if f["company"] in ("BHP","Fortescue") else "31 Dec ") + (
             "2026" if when == "next" else "2025"
         )
         result.append(

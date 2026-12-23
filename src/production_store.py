@@ -1,4 +1,4 @@
-"""Build a local SQLite snapshot from the two supported 2025 report layouts."""
+"""Build a local SQLite snapshot from supported 2025 report layouts."""
 
 import hashlib
 import json
@@ -254,6 +254,12 @@ def build(rows, docs, path=DB):
     if not any(r[4:8] == ("Samarco", "100%", "production", "FY25") for r in facts):
         print("Warning: no separate Samarco 100% row found on page 4.")
     facts.extend(rio_facts(pdf, rio[0]["filename"]))
+    from src.fortescue import FMG, read_report
+    targets=[d for d in docs.values() if d["company"]==FMG and str(d["financial_year"])=="2025"]
+    if len(targets)>1:
+        raise ValueError("Multiple Fortescue 2025 reports. Select a unique quarterly review before rebuilding.")
+    if targets:
+        facts.extend(read_report(targets[0]))
     return publish(path, facts, signature(rows))
 
 

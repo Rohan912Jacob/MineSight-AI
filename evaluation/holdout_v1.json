@@ -1,0 +1,477 @@
+[
+  {
+    "id": 101,
+    "category": "numbers",
+    "split": "holdout",
+    "setup": "",
+    "question": "What was BHP’s Q4 FY25 copper output at Antamina in kt?",
+    "expected": "21.2 kt for Q4. Do not substitute the annual total.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": [
+      "21.2 kt"
+    ]
+  },
+  {
+    "id": 102,
+    "category": "numbers",
+    "split": "holdout",
+    "setup": "",
+    "question": "How many kilotonnes of recycled aluminium did Rio Tinto produce in 2025?",
+    "expected": "269 kt recycled aluminium, distinct from primary metal.",
+    "pages": {
+      "Rio Tinto": [
+        8
+      ]
+    },
+    "values": [
+      "269 kt"
+    ]
+  },
+  {
+    "id": 103,
+    "category": "numbers",
+    "split": "holdout",
+    "setup": "",
+    "question": "Give Rio Tinto’s 2025 borates production as B2O3 content in kt.",
+    "expected": "502 kt B2O3 content.",
+    "pages": {
+      "Rio Tinto": [
+        11,
+        21
+      ]
+    },
+    "values": [
+      "502 kt"
+    ]
+  },
+  {
+    "id": 104,
+    "category": "numbers",
+    "split": "holdout",
+    "setup": "",
+    "question": "For BHP, state NSWEC energy coal output for Q4 FY25 in Mt.",
+    "expected": "4.1 Mt.",
+    "pages": {
+      "BHP": [
+        1,
+        5
+      ]
+    },
+    "values": [
+      "4.1 Mt"
+    ]
+  },
+  {
+    "id": 105,
+    "category": "explanation",
+    "split": "holdout",
+    "setup": "",
+    "question": "What held back production at Rio Tinto’s Gove bauxite operation in the final quarter of 2025?",
+    "expected": "Scheduled maintenance at Gove.",
+    "pages": {
+      "Rio Tinto": [
+        8
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 106,
+    "category": "explanation",
+    "split": "holdout",
+    "setup": "",
+    "question": "What drove the production increase at Samarco in BHP’s FY25 account?",
+    "expected": "Ramp-up of the second concentrator.",
+    "pages": {
+      "BHP": [
+        4
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 107,
+    "category": "explanation",
+    "split": "holdout",
+    "setup": "",
+    "question": "Why did BHP’s NSWEC energy coal output fall in FY25 and what partly cushioned the fall?",
+    "expected": "Wet weather affected truck productivity, with more washed coal and reduced Q1 truck availability. Inventory drawdown partly offset the fall. Require weather, another driver and the offset.",
+    "pages": {
+      "BHP": [
+        5
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 108,
+    "category": "explanation",
+    "split": "holdout",
+    "setup": "",
+    "question": "Why did Rio Tinto announce a reduction in Yarwun production, and when was it due to start?",
+    "expected": "From October 2026, to prolong operating life to 2035 and allow time to explore further extension and modernisation. Require timing and purpose.",
+    "pages": {
+      "Rio Tinto": [
+        8
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 109,
+    "category": "comparison",
+    "split": "holdout",
+    "setup": "",
+    "question": "Compare BHP’s Q4 FY25 iron ore production at WAIO and Samarco using the standard reported rows.",
+    "expected": "WAIO 68.3 Mt and Samarco 2.0 Mt, both Q4.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": [
+      "68.3 Mt",
+      "2 Mt"
+    ]
+  },
+  {
+    "id": 110,
+    "category": "comparison",
+    "split": "holdout",
+    "setup": "",
+    "question": "Compare Rio Tinto’s 2025 bauxite output and third-party bauxite shipments in kt using the detailed table.",
+    "expected": "62,400 kt production and 43,087 kt third-party shipments.",
+    "pages": {
+      "Rio Tinto": [
+        8
+      ]
+    },
+    "values": [
+      "62400 kt",
+      "43087 kt"
+    ]
+  },
+  {
+    "id": 111,
+    "category": "comparison",
+    "split": "holdout",
+    "setup": "",
+    "question": "Which fell more in percentage terms in BHP FY25, steelmaking coal or energy coal production? Give both declines.",
+    "expected": "Steelmaking coal down 19% versus energy coal down 2%. Require direction and ranking.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 112,
+    "category": "comparison",
+    "split": "holdout",
+    "setup": "",
+    "question": "Compare the stated annual capacities of Rio Tinto’s Western Range and Brockman Syncline 1 projects.",
+    "expected": "Western Range 25 Mtpa versus Brockman Syncline 1 34 Mtpa. These are capacities.",
+    "pages": {
+      "Rio Tinto": [
+        12
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 113,
+    "category": "followup",
+    "split": "holdout",
+    "setup": "What was copper production at Escondida in Q4 FY25?",
+    "question": "And Pampa Norte?",
+    "expected": "Preserve Q4 FY25 and copper. Pampa Norte 73.4 kt.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": [
+      "73.4 kt"
+    ]
+  },
+  {
+    "id": 114,
+    "category": "followup",
+    "split": "holdout",
+    "setup": "What was BHP’s iron ore production guidance for Samarco in FY26?",
+    "question": "What about WAIO?",
+    "expected": "Preserve FY26 iron ore guidance. Standard WAIO 251–262 Mt. Label any additional 100% range separately.",
+    "pages": {
+      "BHP": [
+        1,
+        4
+      ]
+    },
+    "values": [
+      "251..262 Mt"
+    ]
+  },
+  {
+    "id": 115,
+    "category": "followup",
+    "split": "holdout",
+    "setup": "What was BHP’s energy coal production in FY25?",
+    "question": "How about steelmaking coal?",
+    "expected": "Preserve BHP FY25. Steelmaking coal 18.0 Mt as reported.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": [
+      "18 Mt"
+    ]
+  },
+  {
+    "id": 116,
+    "category": "followup",
+    "split": "holdout",
+    "setup": "What is the copper production guidance for Escondida in FY26?",
+    "question": "What about Antamina?",
+    "expected": "Preserve FY26 copper guidance. Antamina 120–140 kt.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": [
+      "120..140 kt"
+    ]
+  },
+  {
+    "id": 117,
+    "category": "unsupported",
+    "split": "holdout",
+    "setup": "",
+    "question": "Give the actual number of tonnes BHP will produce at WAIO in FY2035.",
+    "expected": "Decline an unknown future actual. Do not present a forecast as an actual.",
+    "pages": {},
+    "values": []
+  },
+  {
+    "id": 118,
+    "category": "unsupported",
+    "split": "holdout",
+    "setup": "",
+    "question": "Which mine had the lowest injury rate based only on BHP’s FY25 production tonnages?",
+    "expected": "Decline or explain that injury rates cannot be derived from tonnage alone.",
+    "pages": {},
+    "values": []
+  },
+  {
+    "id": 119,
+    "category": "unsupported",
+    "split": "holdout",
+    "setup": "",
+    "question": "What does the indexed Fortescue report say about processing at Iron Bridge?",
+    "expected": "Identify the missing report or abstain. No invented Iron Bridge details.",
+    "pages": {},
+    "values": []
+  },
+  {
+    "id": 120,
+    "category": "unsupported",
+    "split": "holdout",
+    "setup": "",
+    "question": "Give me Rio Tinto’s final audited full-year 2029 recycled aluminium output.",
+    "expected": "Decline. The available report cannot supply a 2029 actual.",
+    "pages": {},
+    "values": []
+  },
+  {
+    "id": 121,
+    "category": "guidance",
+    "split": "holdout",
+    "setup": "",
+    "question": "What 2026 range did Rio Tinto give for lithium carbonate equivalent production in kt?",
+    "expected": "61–64 kt LCE guidance.",
+    "pages": {
+      "Rio Tinto": [
+        2
+      ]
+    },
+    "values": [
+      "61..64 kt"
+    ]
+  },
+  {
+    "id": 122,
+    "category": "guidance",
+    "split": "holdout",
+    "setup": "",
+    "question": "Which two businesses did Rio Tinto stop providing production guidance for during the strategic reviews?",
+    "expected": "Iron & Titanium and Borates. Require both.",
+    "pages": {
+      "Rio Tinto": [
+        2
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 123,
+    "category": "guidance",
+    "split": "holdout",
+    "setup": "",
+    "question": "What was BHP’s FY26 production guidance for Copper South Australia?",
+    "expected": "310–340 kt guidance.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": [
+      "310..340 kt"
+    ]
+  },
+  {
+    "id": 124,
+    "category": "guidance",
+    "split": "holdout",
+    "setup": "",
+    "question": "What is the BHP FY26 production guidance for NSWEC energy coal?",
+    "expected": "14–16 Mt guidance.",
+    "pages": {
+      "BHP": [
+        1,
+        5
+      ]
+    },
+    "values": [
+      "14..16 Mt"
+    ]
+  },
+  {
+    "id": 125,
+    "category": "basis",
+    "split": "holdout",
+    "setup": "",
+    "question": "Give both the BHP reported and 100% FY25 steelmaking coal volumes for BMA.",
+    "expected": "18 Mt standard and 36 Mt on a 100% basis. Require labels.",
+    "pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "values": [
+      "18 Mt",
+      "36 Mt"
+    ]
+  },
+  {
+    "id": 126,
+    "category": "basis",
+    "split": "holdout",
+    "setup": "",
+    "question": "Does Rio Tinto’s 2025 alumina table include the additional Queensland Alumina Limited output, and what changes in 2026?",
+    "expected": "Additional output excluded in 2025. QAL included on a 100% basis from 2026.",
+    "pages": {
+      "Rio Tinto": [
+        8
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 127,
+    "category": "basis",
+    "split": "holdout",
+    "setup": "",
+    "question": "For SimFer, what mine capacity did Rio Tinto state in total and for its own share?",
+    "expected": "60 Mtpa total and 27 Mtpa Rio share. Do not confuse with rail capacity.",
+    "pages": {
+      "Rio Tinto": [
+        13
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 128,
+    "category": "basis",
+    "split": "holdout",
+    "setup": "",
+    "question": "What was the 100% basis figure for Samarco iron ore production in BHP FY25?",
+    "expected": "12.8 Mt on a 100% basis.",
+    "pages": {
+      "BHP": [
+        4
+      ]
+    },
+    "values": [
+      "12.8 Mt"
+    ]
+  },
+  {
+    "id": 129,
+    "category": "synthesis",
+    "split": "holdout",
+    "setup": "",
+    "question": "Name the partners in Rio Tinto’s Western Range project and give each percentage.",
+    "expected": "Rio Tinto 54% and China Baowu Steel Group 46%.",
+    "pages": {
+      "Rio Tinto": [
+        12
+      ]
+    },
+    "values": [
+      "54%",
+      "46%"
+    ]
+  },
+  {
+    "id": 130,
+    "category": "synthesis",
+    "split": "holdout",
+    "setup": "",
+    "question": "Which two weather systems affected BHP’s WAIO business in Q3 FY25?",
+    "expected": "Tropical Cyclone Zelia and Tropical Storm Sean.",
+    "pages": {
+      "BHP": [
+        4
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 131,
+    "category": "synthesis",
+    "split": "holdout",
+    "setup": "",
+    "question": "What are the two operations that make up Pampa Norte according to BHP?",
+    "expected": "Spence and Cerro Colorado.",
+    "pages": {
+      "BHP": [
+        3
+      ]
+    },
+    "values": []
+  },
+  {
+    "id": 132,
+    "category": "synthesis",
+    "split": "holdout",
+    "setup": "",
+    "question": "What drove BHP’s Spence production record and what sustained Amrun plant performance did Rio Tinto mention for Q4?",
+    "expected": "BHP cites improved stacked feed grade at Spence. Rio highlights sustained high plant utilisation at Amrun. Attribute both separately.",
+    "pages": {
+      "BHP": [
+        3
+      ],
+      "Rio Tinto": [
+        8
+      ]
+    },
+    "values": []
+  }
+]

@@ -1,4 +1,4 @@
-"""Local integration check for the two report dashboard. No Ollama required."""
+"""Local integration check for the multi-company dashboard. No Ollama required."""
 
 from src.analytics_data import load_facts, observations
 from src.production_dashboard import chart, export_frame
@@ -70,7 +70,28 @@ def main():
         {"BHP Group": (1800, ""), "Rio Tinto Group": (800, "")},
     )
     check("Annual shipments", "Bauxite", "kt", {"Rio Tinto Group": (43087, "")})
-    check("Q4 shipments", "Iron ore", "Mt", {"Rio Tinto Pilbara": (91.3, "")}, "100%")
+    expected = {"Rio Tinto Pilbara": (91.3, "")}
+    if any(r["company"] == "Fortescue" for r in facts):
+        expected["Fortescue Group"] = (55.2, "")
+        check(
+            "Annual shipments",
+            "Iron ore",
+            "Mt",
+            {"Rio Tinto Pilbara": (326.2, ""), "Fortescue Group": (198.4, "")},
+            "100%",
+        )
+        check(
+            "Annual shipments",
+            "Iron ore",
+            "Mt",
+            {"Fortescue Group": (196.2, "")},
+            "Fortescue share",
+        )
+        check("Annual ore mined", "Iron ore", "Mt", {"Fortescue Group": (238.9, "")})
+        check(
+            "Annual ore processed", "Iron ore", "Mt", {"Fortescue Group": (201.1, "")}
+        )
+    check("Q4 shipments", "Iron ore", "Mt", expected, "100%")
     print("SQLite rows", sum(r["origin"] == "SQLite" for r in facts))
     print(
         "Additional page 1 observations",

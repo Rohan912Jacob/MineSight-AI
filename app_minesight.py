@@ -19,8 +19,6 @@ with st.sidebar:
 
 if page == "Production Analytics":
     st.sidebar.markdown("#### Reporting library")
-    st.sidebar.write("BHP · FY2025 Operational Review")
-    st.sidebar.write("Rio Tinto · Q4 2025 Operations Review")
     st.sidebar.caption("Local SQLite snapshot and verified report extracts")
     st.sidebar.caption("This view reflects the last successful database build.")
     render_dashboard()
@@ -29,7 +27,8 @@ if page == "Production Analytics":
 from src.embeddings import load_model
 from src.index_manager import load_combined_index
 from src.company_search import ask, catalogue
-from src.conversation_memory import resolve_query
+from src.ore_scope import resolve
+from src.company_search import ROUTER_VERSION
 from src.multi_upload import render_document_manager
 from src.ollama_manager import ensure_ollama_running
 from src.ui_components import display_assistant_response
@@ -79,7 +78,7 @@ except Exception as error:
 
 
 with st.sidebar:
-    st.success("System online")
+    st.success(f"System online · Router {ROUTER_VERSION}")
 
     documents = sorted({record["filename"] for record in metadata})
 
@@ -187,7 +186,7 @@ typed_question = st.chat_input(
 query = selected_question or typed_question
 
 if query:
-    resolved_query = resolve_query(query, st.session_state.messages)
+    resolved_query = resolve(query, st.session_state.messages, docs)
 
     with st.chat_message("user"):
         st.markdown(query)

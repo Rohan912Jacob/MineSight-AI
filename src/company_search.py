@@ -16,6 +16,8 @@ from src.query_decomposer import identify_entities
 from src.production_lookup import lookup
 from src.production_queries import answer as sql_answer
 
+from src.location_lookup import repair, location_answer
+ROUTER_VERSION = "7.2"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -51,6 +53,7 @@ def page_count(doc):
 
 
 def company_names(question, docs):
+    question=repair(question)
     q = normalise_query(question.replace("’", "'"))
     aliases = dict(COMPANY_ALIASES)
     for doc in docs.values():
@@ -176,6 +179,7 @@ def exact_answer(question, names, rows, docs):
 
 def report_overview(q, names, docs, rows):
     """Use a shared, verified annual metric for a broad comparison."""
+    docs = {k:d for k,d in docs.items() if d["company"] in names}
     if set(names) != {"BHP", RIO} or len(docs) != 2 or BHP not in docs:
         return None
     words = re.sub(r"\b(bhp group|bhp|rio tinto|riotinto|and|vs|versus|the|of|from|"
@@ -243,6 +247,7 @@ def copper_drivers(q, names, selected):
 
 
 def ask(query, model, embeddings, metadata, docs):
+    query=repair(query)
     start = perf_counter()
 
     def direct(answer):
@@ -256,10 +261,25 @@ def ask(query, model, embeddings, metadata, docs):
     if re.match(r"^(?:please )?(?:also )?(?:include|add)\b", q):
         return direct("Which operations should I compare, and for which commodity and year? "
                       "For example, ‘Compare copper production at Escondida, Antamina and Pampa Norte in FY25.’")
+    from src.ore_scope import combined, explain, ALL
+    if combined(q):
+        requested = company_names(query, docs)
+        if all(any(d["company"] == n for d in docs.values()) for n in requested):
+            return direct(explain(requested, docs, metadata))
+    if q in ALL:
+        return direct("Which metric should I compare across the indexed companies? For example, ‘Compare iron ore shipments in 2025.’")
+    if re.fullmatch(r"(?:compare |what were the )?(?:iron ore )?(?:q4 )?shipments(?: in (?:fy25|2025))?", q) and any(d["company"]=="Fortescue" for d in docs.values()):
+        q = "compare " + " and ".join(sorted({d["company"].lower() for d in docs.values()})) + " " + q
+        query=q
     names, error = scope(query, docs)
     if error:
         return direct(error)
     selected = [d for d in docs.values() if d["company"] in names]
+    location = location_answer(query,selected)
+    if location:
+        return direct(location)
+    if len(names)==1 and q in {normalise_query(names[0]), *COMPANY_ALIASES.get(names[0], [])}:
+        return direct("### Indexed reports\n\n"+"\n".join("- "+label(d) for d in selected))
     focused = report_overview(q, names, docs, metadata) or copper_drivers(q, names, selected)
     if focused:
         return direct(focused)
@@ -275,6 +295,11 @@ def ask(query, model, embeddings, metadata, docs):
         chart = generate_analytics_response(query, [r for r in metadata if r["filename"] == BHP])
         if chart is not None:
             return chart
+    if "Fortescue" in names:
+        from src.fortescue import answer
+        result = answer(q,names,metadata)
+        if result:
+            return dict(direct(result), engine="sqlite" if result.startswith("| Company") else "clarification")
     structured = sql_answer(query, names, metadata, docs)
     if structured:
         return dict(direct(structured), engine="sqlite")
@@ -324,7 +349,7 @@ if __name__ == "__main__":
         ("What were Pilbara iron ore shipments in 2025?", "326.2 Mt"),
         ("Compare BHP and Rio Tinto copper production in 2025.", "31 December 2025"),
         ("How many pages does Rio Tinto's report have?", "34 pages"),
-        ("Do you have Fortescue?", "No indexed report"),
+        ("Do you have Fortescue?", "Fortescue ·" if any(d["company"]=="Fortescue" for d in docs.values()) else "No indexed report"),
     ]:
         answer = ask(q, None, vectors, rows, docs)["answer"]
         if wanted not in answer:
