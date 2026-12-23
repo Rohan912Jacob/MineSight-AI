@@ -8,7 +8,8 @@ from src.commodity_lookup import direct_lookup, production_table
 from src.conversational_analytics import generate_analytics_response
 from src.document_manager import DATA, list_reports, report_path
 from src.index_manager import load_combined_index
-from src.multi_query_search import multi_query_search
+from src.evidence_search import search as multi_query_search
+from src.answer_checks import checked_generate
 from src.prompt_builder import build_prompt, SYSTEM_PROMPT
 from src.query_router import COMPANY_ALIASES, identify_query_type, normalise_query
 from src.query_decomposer import identify_entities
@@ -286,15 +287,15 @@ def ask(query, model, embeddings, metadata, docs):
         return direct("No matching passages found.")
     elapsed = perf_counter() - start
     from src.llm import generate_response
-    response = generate_response(
-        prompt=build_prompt(query, hits),
-        system_prompt=SYSTEM_PROMPT + """
+    response = checked_generate(
+        generate_response, build_prompt(query, hits), SYSTEM_PROMPT + """
 Use the company on each source label. Cite evidence separately for each company.
 BHP FY25 ended in June. Rio Tinto calendar 2025 ended in December.
 For Pilbara distinguish shipments, production, 100% basis and attributable share.
 If the period, units or basis cannot be established, say what is missing.""",
-        temperature=0.1)
+        hits, query)
     return dict(question=query, answer=response["answer"], sources=hits,
+                validation=response["validation"],
                 retrieval_time=elapsed, generation_time=response["response_time"],
                 total_time=perf_counter()-start, **{k: response[k] for k in
                 ("input_tokens", "output_tokens", "tokens_per_second", "finish_reason")})
