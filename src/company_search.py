@@ -12,6 +12,7 @@ from src.multi_query_search import multi_query_search
 from src.prompt_builder import build_prompt, SYSTEM_PROMPT
 from src.query_router import COMPANY_ALIASES, identify_query_type, normalise_query
 from src.query_decomposer import identify_entities
+from src.production_lookup import lookup
 
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
@@ -56,6 +57,10 @@ def company_names(question, docs):
             if any(re.search(rf"\b{re.escape(word)}\b", q) for word in words)]
 
 
+def report_intent(question):
+    return identify_query_type(re.sub(r"\bpage counts\b", "page count", question, flags=re.I))
+
+
 def scope(question, docs):
     names = company_names(question, docs)
     available = sorted({d["company"] for d in docs.values()})
@@ -64,7 +69,7 @@ def scope(question, docs):
         return [], f"No indexed report for {', '.join(missing)}. Available: {', '.join(available)}."
     if names:
         return names, None
-    if identify_query_type(question) in {"document_inventory", "document_page_count"}:
+    if report_intent(question) in {"document_inventory", "document_page_count"}:
         return available, None
     q = normalise_query(question)
     if re.search(r"\b(pilbara|oyu tolgoi|simandou)\b", q) and RIO in available:
@@ -256,13 +261,13 @@ def ask(query, model, embeddings, metadata, docs):
     focused = report_overview(q, names, docs, metadata) or copper_drivers(q, names, selected)
     if focused:
         return direct(focused)
-    intent = identify_query_type(query)
+    intent = report_intent(query)
     if intent in {"document_inventory", "company_availability", "document_page_count"}:
         items = []
         for d in selected:
             suffix = f" — **{page_count(d)} pages**" if intent == "document_page_count" else ""
             items.append("- " + label(d) + suffix)
-        return direct("### Indexed reports\n\n" + "\n".join(items))
+        return direct("### Indexed reports\n\nTotal indexed reports: **" + str(len(selected)) + "**\n\n" + "\n".join(items))
     if names == ["BHP"] and len(selected) == 1 and selected[0]["filename"] == BHP:
         baseline = [r for r in metadata if r["filename"] == BHP]
         # An unqualified calendar year need not match BHP's June financial year.
@@ -272,6 +277,9 @@ def ask(query, model, embeddings, metadata, docs):
     exact = exact_answer(query, names, metadata, docs)
     if exact:
         return direct(exact)
+    numeric = lookup(query, names, metadata, docs)
+    if numeric:
+        return direct(numeric)
 
     hits = retrieve(query, model, embeddings, metadata, docs, names)
     if not hits:
