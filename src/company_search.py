@@ -15,6 +15,12 @@ from src.query_router import COMPANY_ALIASES, identify_query_type, normalise_que
 from src.query_decomposer import identify_entities
 from src.production_lookup import lookup
 from src.production_queries import answer as sql_answer
+from src.calculation_router import (
+    identify_calculation,
+    handle_calculation
+)
+
+from src.analytics_data import load_facts
 
 from src.location_lookup import repair, location_answer
 ROUTER_VERSION = "7.2"
@@ -290,6 +296,69 @@ def ask(query, model, embeddings, metadata, docs):
             suffix = f" — **{page_count(d)} pages**" if intent == "document_page_count" else ""
             items.append("- " + label(d) + suffix)
         return direct("### Indexed reports\n\nTotal indexed reports: **" + str(len(selected)) + "**\n\n" + "\n".join(items))
+        # Phase 8.8 — Deterministic analytical calculations
+
+    calculation = identify_calculation(query)
+
+    if calculation and names == ["BHP"]:
+
+        unsupported_terms = re.search(
+            r"\b(grade|grades|reserves?|resources?|"
+            r"recovery|recoveries|capacity|"
+            r"emissions?|productivity|"
+            r"profitability|efficiency|"
+            r"forecast|guidance|quarterly|"
+            r"monthly|sales|exports?|"
+            r"prices?|costs?|revenue)\b",
+            q
+        )
+
+        if not unsupported_terms:
+
+            try:
+
+                facts, warnings = load_facts(
+                    metadata=metadata
+                )
+
+                analytical_result = handle_calculation(
+                    query,
+                    facts
+                )
+
+                if analytical_result is not None:
+
+                    answer = analytical_result["answer"]
+
+                    if warnings:
+
+                        answer += (
+                            "\n\n**Data warnings**\n\n"
+                            + "\n".join(
+                                f"- {warning}"
+                                for warning in warnings
+                            )
+                        )
+
+                    response = direct(answer)
+
+                    response["engine"] = (
+                        "analytical_calculation"
+                    )
+
+                    response["calculation"] = (
+                        analytical_result["calculation"]
+                    )
+
+                    return response
+
+            except (ValueError, OSError) as error:
+
+                return direct(
+                    "Unable to verify this calculation "
+                    "against the production database.\n\n"
+                    f"{error}"
+                )
     # Existing FY25 chart comparisons keep their interactive response format.
     if names == ["BHP"] and len(selected)==1 and selected[0]["filename"] == BHP:
         chart = generate_analytics_response(query, [r for r in metadata if r["filename"] == BHP])

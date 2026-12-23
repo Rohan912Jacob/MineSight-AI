@@ -27,7 +27,10 @@ if page == "Production Analytics":
 from src.embeddings import load_model
 from src.index_manager import load_combined_index
 from src.company_search import ask, catalogue
-from src.ore_scope import resolve
+from src.conversation_state import (
+    ConversationState,
+    resolve_conversation
+)
 from src.company_search import ROUTER_VERSION
 from src.multi_upload import render_document_manager
 from src.ollama_manager import ensure_ollama_running
@@ -127,13 +130,17 @@ if page == "Document Management":
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+if "conversation_state" not in st.session_state:
+    st.session_state.conversation_state = ConversationState()
 
 # Clear conversation
 if st.sidebar.button("Clear conversation"):
 
     st.session_state.messages = []
-    st.rerun()
 
+    st.session_state.conversation_state.reset()
+
+    st.rerun()
 # Suggested questions
 selected_question = None
 
@@ -186,7 +193,24 @@ typed_question = st.chat_input(
 query = selected_question or typed_question
 
 if query:
-    resolved_query = resolve(query, st.session_state.messages, docs)
+    resolved_query = resolve_conversation(
+    query,
+    st.session_state.messages,
+    docs,
+    st.session_state.conversation_state
+)
+
+    with st.sidebar.expander("Conversation state"):
+
+        state = st.session_state.conversation_state
+
+        st.json({
+            "intent": state.intent,
+            "companies": state.companies,
+            "original_question": state.original_question,
+            "resolved_question": state.resolved_question,
+            "pending_clarification": state.pending_clarification
+        })
 
     with st.chat_message("user"):
         st.markdown(query)

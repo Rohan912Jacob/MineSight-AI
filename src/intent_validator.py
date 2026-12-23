@@ -1,0 +1,402 @@
+import re
+from copy import deepcopy
+
+from src.query_router import (
+    COMPANY_ALIASES,
+    identify_commodities,
+    normalise_query
+)
+
+from src.query_decomposer import identify_entities
+from src.location_lookup import repair
+
+
+def extract_companies(query):
+    """Extract explicitly mentioned known companies."""
+
+    text = normalise_query(repair(query))
+
+    companies = []
+
+    for company, aliases in COMPANY_ALIASES.items():
+
+        for alias in aliases:
+
+            pattern = rf"\b{re.escape(alias)}\b"
+
+            if re.search(pattern, text):
+
+                companies.append(company)
+                break
+
+    return companies
+
+
+def extract_periods(query):
+    """Extract financial years, quarters and calendar years."""
+
+    pattern = (
+        r"\b(?:Q[1-4]\s+)?"
+        r"(?:FY\s*(?:20)?\d{2}|20\d{2})\b"
+    )
+
+    matches = re.findall(
+        pattern,
+        query,
+        flags=re.IGNORECASE
+    )
+
+    return list(dict.fromkeys(
+        re.sub(r"FY\s+", "FY", value.upper())
+        for value in matches
+    ))
+
+
+def extract_basis(query):
+    """Identify explicitly requested ownership basis."""
+
+    text = query.lower()
+
+    if re.search(r"\b100\s*(?:%|percent|per cent)", text):
+        return "100%"
+
+    if re.search(
+        r"\b(own share|attributable|equity share|"
+        r"ownership share)\b|['’]s share\b",
+        text
+    ):
+        return "attributable"
+
+    if "consolidated" in text:
+        return "consolidated"
+
+    if "as reported" in text:
+        return "reported"
+
+    return None
+
+
+def extract_unit(query):
+    """Identify explicitly requested measurement units."""
+
+    text = query.lower()
+
+    if re.search(r"\b(kt|kilotonnes?)\b", text):
+        return "kt"
+
+    if re.search(r"\b(mt|million tonnes?)\b", text):
+        return "Mt"
+
+    if re.search(r"\b(tonnes?|metric tons?)\b", text):
+        return "t"
+
+    return None
+
+
+def validate_intent(query, parsed_intent):
+    """Validate and correct the LLM's interpretation."""
+
+    result = deepcopy(parsed_intent)
+
+    corrections = []
+
+    text = normalise_query(repair(query))
+
+    def update(field, value):
+
+        old_value = result.get(field)
+
+        if old_value != value:
+
+            corrections.append({
+                "field": field,
+                "original": old_value,
+                "corrected": value
+            })
+
+            result[field] = value
+
+    # --------------------------------------------------
+    # 1. Company validation
+    # --------------------------------------------------
+
+    companies = extract_companies(query)
+
+    if companies:
+        update("companies", companies)
+        update("scope", "specific")
+
+    # --------------------------------------------------
+    # 2. Commodity validation
+    # --------------------------------------------------
+
+    commodities = identify_commodities(query)
+
+    if commodities:
+        update("commodities", commodities)
+
+    # --------------------------------------------------
+    # 3. Operation validation
+    # --------------------------------------------------
+
+    operations = identify_entities(query)
+
+    if operations:
+
+        update("operations", operations)
+
+        operation_names = {
+            name.lower() for name in operations
+        }
+
+        filtered_companies = [
+            company
+            for company in result.get("companies", [])
+            if company.lower() not in operation_names
+        ]
+
+        update("companies", filtered_companies)
+
+    # --------------------------------------------------
+    # 4. Reporting period
+    # --------------------------------------------------
+
+    periods = extract_periods(query)
+
+    if len(periods) == 1:
+        update("period", periods[0])
+
+    elif len(periods) == 0:
+        update("period", None)
+
+    # --------------------------------------------------
+    # 5. Ownership basis and units
+    # --------------------------------------------------
+
+    update("basis", extract_basis(query))
+    update("unit", extract_unit(query))
+
+    # --------------------------------------------------
+    # 6. Location questions
+    # --------------------------------------------------
+
+    if re.search(
+        r"\b(location|locations|located|where|"
+        r"geographical|geographic)\b",
+        text
+    ) and re.search(
+        r"\b(mines?|operations?|sites?)\b",
+        text
+    ):
+
+        update("intent", "location_lookup")
+        update("metrics", ["location"])
+
+        if companies:
+            update("requires_clarification", False)
+
+    # --------------------------------------------------
+    # 7. Growth and expenditure
+    # --------------------------------------------------
+
+    growth_terms = re.search(
+        r"\b(growth|improvement|improved|increase|"
+        r"increased|decrease|decreased|decline|"
+        r"declined|grew|yoy)\b",
+        text
+    )
+
+    production_terms = re.search(
+        r"\b(production|produce|produced|output)\b",
+        text
+    )
+
+    if growth_terms and production_terms:
+
+        if text.startswith("why"):
+
+            update("intent", "explanation")
+            update("metrics", ["production", "growth"])
+
+            if companies or operations:
+                update("requires_clarification", False)
+
+        elif not re.search(
+            r"\b(cost|revenue|profit|guidance)\b",
+            text
+        ):
+            update("metrics", ["growth"])
+
+    if re.search(
+        r"\b(spending|expenditure|capex|investment)\b",
+        text
+    ):
+        if not production_terms:
+            update("metrics", ["expenditure"])
+
+    # --------------------------------------------------
+    # 8. Ranking detection
+    # --------------------------------------------------
+
+    highest = re.search(
+        r"\b(highest|greatest|largest|most|"
+        r"biggest|fastest)\b",
+        text
+    )
+
+    lowest = re.search(
+        r"\b(lowest|smallest|least|slowest)\b",
+        text
+    )
+
+    if (highest or lowest) and not (
+        highest and lowest
+    ) and not text.startswith("why"):
+
+        update("intent", "ranking")
+
+        update(
+            "ranking_direction",
+            "highest" if highest else "lowest"
+        )
+
+        if not companies and re.search(
+            r"\b(company|companies|miner|miners)\b",
+            text
+        ):
+            update("scope", "all")
+
+        if production_terms and not growth_terms:
+            update("metrics", ["production"])
+
+        if not periods:
+            update("requires_clarification", True)
+
+    # --------------------------------------------------
+    # 9. Combined production safeguards
+    # --------------------------------------------------
+
+    if re.search(
+        r"\b(combined|aggregate|aggregated)\b",
+        text
+    ) and "ore" in text.split():
+
+        if not commodities:
+            update("requires_clarification", True)
+
+    # --------------------------------------------------
+    # 10. Follow-up detection
+    # --------------------------------------------------
+
+    if re.match(
+        r"^(what about|how about|and|include|add)\b",
+        text
+    ) and not production_terms:
+
+        update("intent", "follow_up")
+        update("requires_clarification", True)
+
+    # --------------------------------------------------
+    # 11. Document inventory
+    # --------------------------------------------------
+
+    if result.get("intent") == "document_lookup":
+
+        if not companies and re.search(
+            r"\b(which|what|list|all)\b",
+            text
+        ) and re.search(
+            r"\b(company reports|documents|reports)\b",
+            text
+        ):
+
+            if not result.get("companies"):
+                update("scope", "all")
+
+    # --------------------------------------------------
+    # 12. Multiple reporting periods
+    # --------------------------------------------------
+
+    if len(periods) > 1:
+        update("requires_clarification", True)
+
+    return {
+        "query": query,
+        "original_intent": parsed_intent,
+        "validated_intent": result,
+        "corrections": corrections,
+        "correction_count": len(corrections)
+    }
+
+if __name__ == "__main__":
+
+    import json
+
+    from src.intent_parser import parse_intent
+
+    questions = [
+        "What was BHP's copper production in FY25?",
+
+        "Which mining company experienced the greatest "
+        "improvement in copper output?",
+
+        "Compare iron ore shipments between "
+        "Fortescue and Rio Tinto in 2025.",
+
+        "Could you give me the locations of "
+        "all of fortescues mines?",
+
+        "Which company produced the most "
+        "combined ore by weight?",
+
+        "Why did Rio Tinto's copper production increase?",
+
+        "What about Antamina?",
+
+        "What was FMG's share of Q4 FY25 shipments?",
+
+        "How much is BHP spending on Jansen Stage 1?",
+
+        "Which company reports do you have?"
+    ]
+
+    total_corrections = 0
+
+    for question in questions:
+
+        print("\n" + "=" * 70)
+        print("Question:", question)
+
+        parsed = parse_intent(question)
+
+        validated = validate_intent(
+            question,
+            parsed["parsed_intent"]
+        )
+
+        print("\nValidated intent:")
+
+        print(json.dumps(
+            validated["validated_intent"],
+            indent=4,
+            ensure_ascii=False
+        ))
+
+        print(
+            "\nCorrections:",
+            validated["correction_count"]
+        )
+
+        for correction in validated["corrections"]:
+
+            print(
+                f"  {correction['field']}: "
+                f"{correction['original']} -> "
+                f"{correction['corrected']}"
+            )
+
+        total_corrections += validated["correction_count"]
+
+    print("\n" + "=" * 70)
+    print("Total questions:", len(questions))
+    print("Total corrections:", total_corrections)

@@ -8,16 +8,23 @@ MODEL_NAME = "qwen3:4b-instruct-2507-q4_K_M"
 def generate_response(
     prompt,
     system_prompt="You are a helpful mining industry analyst.",
-    temperature=0.1
+    temperature=0.1,
+    response_format=None
 ):
     """Generate a response using a local language model."""
 
     start_time = perf_counter()
 
     response = ollama.chat(
-        model=MODEL_NAME,
+    model=MODEL_NAME,
 
-        messages=[
+    **(
+        {"format": response_format}
+        if response_format is not None
+        else {}
+    ),
+
+    messages=[
             {
                 "role": "system",
                 "content": system_prompt
