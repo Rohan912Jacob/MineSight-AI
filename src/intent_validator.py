@@ -116,9 +116,7 @@ def validate_intent(query, parsed_intent):
 
             result[field] = value
 
-    # --------------------------------------------------
     # 1. Company validation
-    # --------------------------------------------------
 
     companies = extract_companies(query)
 
@@ -126,18 +124,15 @@ def validate_intent(query, parsed_intent):
         update("companies", companies)
         update("scope", "specific")
 
-    # --------------------------------------------------
+
     # 2. Commodity validation
-    # --------------------------------------------------
 
     commodities = identify_commodities(query)
 
     if commodities:
         update("commodities", commodities)
 
-    # --------------------------------------------------
     # 3. Operation validation
-    # --------------------------------------------------
 
     operations = identify_entities(query)
 
@@ -157,9 +152,8 @@ def validate_intent(query, parsed_intent):
 
         update("companies", filtered_companies)
 
-    # --------------------------------------------------
+
     # 4. Reporting period
-    # --------------------------------------------------
 
     periods = extract_periods(query)
 
@@ -169,16 +163,13 @@ def validate_intent(query, parsed_intent):
     elif len(periods) == 0:
         update("period", None)
 
-    # --------------------------------------------------
     # 5. Ownership basis and units
-    # --------------------------------------------------
 
     update("basis", extract_basis(query))
     update("unit", extract_unit(query))
 
-    # --------------------------------------------------
+  
     # 6. Location questions
-    # --------------------------------------------------
 
     if re.search(
         r"\b(location|locations|located|where|"
@@ -195,9 +186,8 @@ def validate_intent(query, parsed_intent):
         if companies:
             update("requires_clarification", False)
 
-    # --------------------------------------------------
+
     # 7. Growth and expenditure
-    # --------------------------------------------------
 
     growth_terms = re.search(
         r"\b(growth|improvement|improved|increase|"
@@ -207,9 +197,10 @@ def validate_intent(query, parsed_intent):
     )
 
     production_terms = re.search(
-        r"\b(production|produce|produced|output)\b",
-        text
-    )
+    r"\b(production|produce|produced|"
+    r"producer|producers|output)\b",
+    text
+)
 
     if growth_terms and production_terms:
 
@@ -234,9 +225,7 @@ def validate_intent(query, parsed_intent):
         if not production_terms:
             update("metrics", ["expenditure"])
 
-    # --------------------------------------------------
     # 8. Ranking detection
-    # --------------------------------------------------
 
     highest = re.search(
         r"\b(highest|greatest|largest|most|"
@@ -269,12 +258,39 @@ def validate_intent(query, parsed_intent):
         if production_terms and not growth_terms:
             update("metrics", ["production"])
 
+                
         if not periods:
+
             update("requires_clarification", True)
 
-    # --------------------------------------------------
+        elif (
+            len(periods) == 1
+            and len(commodities) == 1
+            and result.get("metrics") in (
+                ["production"],
+                ["growth"]
+            )
+            and result.get("scope") in {
+                "all",
+                "specific"
+            }
+            and result.get("ranking_direction") in {
+                "highest",
+                "lowest"
+            }
+            and not re.search(
+                r"\b(combined|aggregate|profit|"
+                r"profitable|cost|revenue|"
+                r"guidance|forecast)\b",
+                text
+            )
+        ):
+
+            update("requires_clarification", False)
+
+
     # 9. Combined production safeguards
-    # --------------------------------------------------
+
 
     if re.search(
         r"\b(combined|aggregate|aggregated)\b",

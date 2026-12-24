@@ -1,5 +1,5 @@
 from copy import deepcopy
-
+import re
 
 STRUCTURED_METRICS = {
     "production",
@@ -98,6 +98,71 @@ def create_query_plan(validated_result, available_companies):
     if intent["intent"] == "document_lookup":
 
         plan["route"] = "metadata"
+
+        return plan
+
+    # Financial research questions
+
+    if re.search(
+        r"\b(profit|profits|profitability|"
+        r"profitable|revenue|ebitda|"
+        r"operating margin|net income)\b",
+        query.lower()
+    ):
+
+        plan["route"] = "rag"
+        plan["requires_llm"] = True
+
+        return plan
+
+        # Unsupported production reporting periods
+
+    period = intent.get("period")
+
+    supported_periods = {
+        "FY25",
+        "FY2025",
+        "2025",
+        "Q4 FY25",
+        "Q4 FY2025",
+        "Q4 2025"
+    }
+
+    if (
+        period
+        and period.upper() not in supported_periods
+        and intent["intent"] in {
+            "numerical_lookup",
+            "comparison",
+            "ranking"
+        }
+        and metrics
+        and metrics.issubset({
+            "production",
+            "growth",
+            "shipments",
+            "ore_mined",
+            "ore_processed"
+        })
+        and not re.search(
+            r"\b(guidance|forecast|expected|"
+            r"projected|target|estimate)\b",
+            query.lower()
+        )
+        and len(re.findall(
+            r"\b(?:fy\s*(?:20)?\d{2}|20\d{2})\b",
+            query.lower()
+        )) == 1
+    ):
+
+        plan["route"] = "unsupported"
+
+        plan["message"] = (
+            f"Actual production data for {period} "
+            "is unavailable in the current structured "
+            "database. The available production "
+            "observations cover the 2025 reporting year."
+        )
 
         return plan
 
