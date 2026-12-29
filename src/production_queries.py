@@ -4,7 +4,7 @@ from contextlib import closing
 from decimal import Decimal
 import re
 import sqlite3
-
+from src.intent_validator import extract_basis
 from src.production_store import DB, RIO, signature
 from src.production_lookup import clean, quantity
 
@@ -53,6 +53,33 @@ SAFE = set(
 
 
 def plan(question, company):
+
+    requested_basis = extract_basis(question)
+
+    # Handle explicitly excluded 100% ownership.
+
+    excluded_full = re.search(
+        r"\b(?:excluding|exclude|without|"
+        r"instead of|rather than|not|except)\s+"
+        r"(?:(?:using|on|the|a|an|its)\s+)*"
+        r"100\s*(?:%|percent\b|per cent\b)"
+        r"(?:\s+basis)?",
+        question,
+        re.IGNORECASE
+    )
+
+    if excluded_full:
+
+        # Only resolve a supported explicit alternative.
+        if company != "BHP" or requested_basis != "reported":
+            return None
+
+        question = (
+            question[:excluded_full.start()]
+            + " "
+            + question[excluded_full.end():]
+        )
+
     q = clean(question)
     q = re.sub(r"\bfy\s*(?:20)?(25|26)\b", r"20\1", q)
     q = re.sub(r"\b(kilotonnes?|thousand tonnes)\b", "kt", q)

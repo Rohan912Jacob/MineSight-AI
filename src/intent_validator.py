@@ -53,25 +53,99 @@ def extract_periods(query):
 
 
 def extract_basis(query):
-    """Identify explicitly requested ownership basis."""
+    """Identify ownership basis while respecting exclusions."""
 
-    text = query.lower()
+    text = query.casefold()
 
-    if re.search(r"\b100\s*(?:%|percent|per cent)", text):
+    text = text.replace("’", "'")
+
+    text = re.sub(r"\s+", " ", text).strip()
+
+    full_basis = (
+        r"\b100\s*(?:%|percent\b|per cent\b)"
+    )
+
+    # Detect explicitly excluded 100% production.
+
+    excluded_full_basis = re.search(
+        r"\b(?:excluding|exclude|without|"
+        r"instead of|rather than|not|except)\s+"
+        r"(?:(?:using|on|the|a|an|its)\s+)*"
+        + full_basis,
+        text
+    )
+
+    # Remove excluded references before interpreting
+    # the requested ownership basis.
+
+    if excluded_full_basis:
+
+        text = text[
+            :excluded_full_basis.start()
+        ] + text[
+            excluded_full_basis.end():
+        ]
+
+    # Explicitly reject excluded attributable references.
+
+    excluded_attributable = re.search(
+        r"\b(?:excluding|exclude|without|"
+        r"instead of|rather than|not)\s+"
+        r"(?:(?:using|on|the|a|an|its)\s+)*"
+        r"(?:attributable|equity share|"
+        r"ownership share|own share)\b",
+        text
+    )
+
+    if excluded_attributable:
+
+        text = (
+            text[:excluded_attributable.start()]
+            + text[excluded_attributable.end():]
+        )
+
+    # Explicit 100% basis.
+
+    if re.search(full_basis, text):
         return "100%"
 
+    # Attributable ownership.
+
     if re.search(
-        r"\b(own share|attributable|equity share|"
-        r"ownership share)\b|['’]s share\b",
+        r"\b(?:own share|attributable|"
+        r"equity share|ownership share|"
+        r"attributable share|equity basis)\b"
+        r"|'s share\b",
         text
     ):
         return "attributable"
 
-    if "consolidated" in text:
+    # Consolidated reporting.
+
+    if re.search(
+        r"\bconsolidated\b",
+        text
+    ):
         return "consolidated"
 
-    if "as reported" in text:
+    # Explicit reported basis.
+
+    if re.search(
+        r"\b(?:as reported|reported basis|"
+        r"reported production|reported output|"
+        r"reported volumes?)\b",
+        text
+    ):
         return "reported"
+
+    if excluded_full_basis and re.search(
+        r"\breported\b",
+        text
+    ):
+        return "reported"
+
+    # Do not assume an alternative ownership basis
+    # when the user has only specified an exclusion.
 
     return None
 

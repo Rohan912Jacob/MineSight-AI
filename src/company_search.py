@@ -16,6 +16,8 @@ from src.query_router import COMPANY_ALIASES, identify_query_type, normalise_que
 from src.query_decomposer import identify_entities
 from src.production_lookup import lookup
 from src.production_queries import answer as sql_answer
+from src.structured_comparisons import structured_comparison
+from src.coverage_guard import coverage_message
 from src.calculation_router import (
     identify_calculation,
     handle_calculation
@@ -29,7 +31,7 @@ from src.location_lookup import (
     location_request
 )
 logger = logging.getLogger(__name__)
-ROUTER_VERSION = "8.9D"
+ROUTER_VERSION = "8.12C"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -326,6 +328,38 @@ def ask(query, model, embeddings, metadata, docs):
                     retrieval_time=elapsed, total_time=elapsed, generation_time=0,
                     input_tokens=0, output_tokens=0, tokens_per_second=0)
 
+        # Phase 8.12A — Early coverage validation
+
+    coverage_issue = coverage_message(
+        query,
+        docs
+    )
+
+    if coverage_issue:
+
+        return dict(
+            direct(coverage_issue),
+            engine="coverage_guard",
+            route="unsupported"
+        )
+        # Phase 8.12C — Structured company comparisons
+
+    comparison = structured_comparison(
+        query,
+        metadata,
+        docs
+    )
+
+    if comparison is not None:
+
+        response = direct(
+            comparison["answer"]
+        )
+
+        response.update(comparison)
+
+        return response
+
     # app_multicompany resolves valid additions to a full comparison before ask().
     q = normalise_query(query.replace("’", "'"))
     if re.match(r"^(?:please )?(?:also )?(?:include|add)\b", q):
@@ -504,27 +538,29 @@ def ask(query, model, embeddings, metadata, docs):
 
                     response = direct(answer)
 
-                response["engine"] = "analytical_calculation"
+                    response["engine"] = "analytical_calculation"
 
-                response["calculation"] = analytical_result["calculation"]
+                    response["calculation"] = analytical_result[
+                        "calculation"
+                    ]
 
-                response["records"] = analytical_result.get(
-                    "records", []
-                )
+                    response["records"] = analytical_result.get(
+                        "records", []
+                    )
 
-                response["commodity"] = analytical_result.get(
-                    "commodity"
-                )
+                    response["commodity"] = analytical_result.get(
+                        "commodity"
+                    )
 
-                response["metric"] = analytical_result.get(
-                    "metric"
-                )
+                    response["metric"] = analytical_result.get(
+                        "metric"
+                    )
 
-                response["period"] = analytical_result.get(
-                    "period"
-                )
+                    response["period"] = analytical_result.get(
+                        "period"
+                    )
 
-                return response
+                    return response
 
             except (ValueError, OSError) as error:
 
