@@ -29,7 +29,8 @@ from src.index_manager import load_combined_index
 from src.company_search import ask, catalogue
 from src.conversation_state import (
     ConversationState,
-    resolve_conversation
+    resolve_conversation,
+    update_clarification_state
 )
 from src.company_search import ROUTER_VERSION
 from src.multi_upload import render_document_manager
@@ -41,6 +42,12 @@ from src.llm import MODEL_NAME
 @st.cache_resource
 def cached_model():
     return load_model()
+
+@st.cache_resource(ttl=300)
+def cached_ollama_status(model_name):
+    """Check Ollama availability every five minutes."""
+
+    return ensure_ollama_running(model_name)
 
 
 st.html("""
@@ -68,7 +75,7 @@ try:
     with st.spinner("Initialising MineSight AI..."):
 
         if page == "AI Assistant":
-            ensure_ollama_running(MODEL_NAME)
+            cached_ollama_status(MODEL_NAME)
 
         model = cached_model()
         embeddings, metadata = load_combined_index()
@@ -224,7 +231,11 @@ if query:
             with st.spinner("Analysing mining reports..."):
 
                 result = ask(resolved_query, model, embeddings, metadata, docs)
-
+                update_clarification_state(
+                    st.session_state.conversation_state,
+                    resolved_query,
+                    result
+                )
             display_assistant_response(result)
 
             st.session_state.messages.append(

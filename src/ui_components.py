@@ -34,60 +34,340 @@ def display_sources(sources):
             if index < len(sources):
                 st.divider()
 
+def format_duration(seconds):
+    """Format execution time in appropriate units."""
+
+    if seconds is None:
+        return "Unavailable"
+
+    if seconds < 1:
+        return f"{seconds * 1000:.1f} ms"
+
+    return f"{seconds:.2f} s"
+
+
+def identify_execution_type(result):
+    """Identify how the assistant generated its answer."""
+
+    engine = result.get("engine", "")
+    route = result.get("route", "")
+    finish_reason = result.get("finish_reason", "")
+
+    if route == "clarification":
+        return "clarification"
+
+    if route == "unsupported":
+        return "unsupported"
+
+    if engine == "intelligent_router":
+        return "intelligent"
+
+    if engine == "analytical_calculation":
+        return "calculation"
+
+    if engine == "sqlite":
+        return "database"
+
+    if engine == "clarification":
+        return "clarification"
+
+    if finish_reason == "metadata_lookup":
+        return "direct"
+
+    return "rag"
+
+
 def display_performance(result):
-    """Display generation and retrieval performance."""
+    """Display route-specific performance information."""
 
-    if result.get("finish_reason") == "metadata_lookup":
+    execution_type = identify_execution_type(result)
 
-        st.caption("⚡ Direct knowledge base lookup")
+    total_time = result.get("total_time")
+
+    duration = format_duration(total_time)
+
+    sources = result.get("sources", [])
+
+    # --------------------------------------------------
+    # Clarification
+    # --------------------------------------------------
+
+    if execution_type == "clarification":
+
+        st.caption(
+            f"💬 Awaiting clarification · {duration}"
+        )
+
         return
 
+    # --------------------------------------------------
+    # Unsupported requests
+    # --------------------------------------------------
+
+    if execution_type == "unsupported":
+
+        st.caption(
+            f"⚠️ Data unavailable · {duration}"
+        )
+
+        return
+
+    # --------------------------------------------------
+    # Direct knowledge base lookup
+    # --------------------------------------------------
+
+    if execution_type == "direct":
+
+        st.caption(
+            f"⚡ Direct knowledge base lookup · {duration}"
+        )
+
+        return
+
+    # --------------------------------------------------
+    # SQLite lookup
+    # --------------------------------------------------
+
+    if execution_type == "database":
+
+        st.caption(
+            f"🗄️ Structured data lookup · "
+            f"{duration} · No LLM tokens used"
+        )
+
+        return
+
+    # --------------------------------------------------
+    # Deterministic calculation
+    # --------------------------------------------------
+
+    if execution_type == "calculation":
+
+        calculation = result.get(
+            "calculation",
+            "calculation"
+        )
+
+        calculation_labels = {
+            "contribution": "Percentage contribution",
+            "difference": "Numerical difference",
+            "ranking": "Operation ranking"
+        }
+
+        label = calculation_labels.get(
+            calculation,
+            "Calculation"
+        )
+
+        st.caption(
+            f"🧮 Deterministic calculation · "
+            f"{duration} · No LLM tokens used"
+        )
+
+        with st.expander("Execution details"):
+
+            col1, col2 = st.columns(2)
+
+            col1.metric(
+                "Calculation type",
+                label
+            )
+
+            col2.metric(
+                "Execution time",
+                duration
+            )
+
+            st.caption(
+                "Calculated using structured production "
+                "records and Python arithmetic."
+            )
+
+        return
+
+    # --------------------------------------------------
+    # Intelligent query router
+    # --------------------------------------------------
+
+    if execution_type == "intelligent":
+
+        plan = result.get("query_plan", {})
+
+        records = result.get("records", [])
+
+        corrections = result.get("corrections", [])
+
+        planning_time = result.get(
+            "planning_time",
+            0
+        )
+
+        companies = plan.get("companies", [])
+
+        available_companies = {
+            row["company"]
+            for row in records
+            if "company" in row
+        }
+
+        missing_companies = [
+            company
+            for company in companies
+            if company not in available_companies
+        ]
+
+        st.caption(
+            f"🧠 AI-assisted analytics · {duration}"
+        )
+
+        with st.expander("Execution details"):
+
+            st.markdown("#### Query interpretation")
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Intent",
+                str(
+                    plan.get("intent", "Unknown")
+                ).replace("_", " ").title()
+            )
+
+            col2.metric(
+                "Companies requested",
+                len(companies)
+            )
+
+            col3.metric(
+                "Observations returned",
+                len(records)
+            )
+
+            st.divider()
+
+            st.markdown("#### Performance")
+
+            col4, col5, col6 = st.columns(3)
+
+            col4.metric(
+                "Planning time",
+                format_duration(planning_time)
+            )
+
+            col5.metric(
+                "Total route time",
+                duration
+            )
+
+            col6.metric(
+                "Validation corrections",
+                len(corrections)
+            )
+
+            st.divider()
+
+            col7, col8 = st.columns(2)
+
+            col7.metric(
+                "Planner input tokens",
+                result.get("input_tokens", 0)
+            )
+
+            col8.metric(
+                "Planner output tokens",
+                result.get("output_tokens", 0)
+            )
+
+            if missing_companies:
+
+                st.info(
+                    "No matching observations for "
+                    + ", ".join(missing_companies)
+                )
+
+            st.divider()
+
+            st.markdown("#### Execution method")
+
+            st.write(
+                "The local language model interpreted "
+                "the question. Python validated the query "
+                "and calculated the answer using "
+                "structured production records."
+            )
+
+            st.markdown("#### Query plan")
+
+            st.json(plan)
+
+            if corrections:
+
+                st.markdown(
+                    "#### Validation corrections"
+                )
+
+                st.json(corrections)
+
+        return
+
+    # --------------------------------------------------
+    # Retrieval-augmented generation
+    # --------------------------------------------------
+
+    st.caption(
+        f"📚 Retrieval-augmented generation · "
+        f"{duration} · {len(sources)} sources"
+    )
+
     with st.expander(
-        "⚡ Performance metrics",
+        "Performance metrics",
         expanded=False
     ):
 
         col1, col2, col3 = st.columns(3)
 
-        with col1:
-            st.metric(
-                "Response time",
-                f"{result['total_time']:.2f}s"
-            )
+        col1.metric(
+            "Response time",
+            duration
+        )
 
-        with col2:
-            st.metric(
-                "Generation speed",
-                f"{result['tokens_per_second']:.1f} t/s"
-            )
+        col2.metric(
+            "Generation speed",
+            f"{result.get('tokens_per_second', 0):.1f} t/s"
+        )
 
-        with col3:
-            st.metric(
-                "Retrieved records",
-                len(result["sources"])
-            )
+        col3.metric(
+            "Retrieved records",
+            len(sources)
+        )
 
         st.divider()
 
         col4, col5, col6 = st.columns(3)
 
-        with col4:
-            st.metric(
-                "Input tokens",
-                result["input_tokens"]
-            )
+        col4.metric(
+            "Input tokens",
+            result.get("input_tokens", 0)
+        )
 
-        with col5:
-            st.metric(
-                "Output tokens",
-                result["output_tokens"]
-            )
+        col5.metric(
+            "Output tokens",
+            result.get("output_tokens", 0)
+        )
 
-        with col6:
-            st.metric(
-                "Retrieval time",
-                f"{result['retrieval_time'] * 1000:.1f} ms"
+        col6.metric(
+            "Retrieval time",
+            format_duration(
+                result.get("retrieval_time")
             )
+        )
+
+        st.divider()
+
+        st.caption(
+            "The answer was generated using retrieved "
+            "document passages and the local language model."
+        )
 
 def display_analytics_response(result):
     """Render interactive analytical chat responses."""

@@ -1,9 +1,10 @@
 """MineSight's combined-index assistant. Keep the original BHP pipeline intact."""
 import re
 from time import perf_counter
-
 import pymupdf
+import logging
 
+from src.intelligent_router import intelligent_route
 from src.commodity_lookup import direct_lookup, production_table
 from src.conversational_analytics import generate_analytics_response
 from src.document_manager import DATA, list_reports, report_path
@@ -22,8 +23,13 @@ from src.calculation_router import (
 
 from src.analytics_data import load_facts
 
-from src.location_lookup import repair, location_answer
-ROUTER_VERSION = "7.2"
+from src.location_lookup import (
+    repair,
+    location_answer,
+    location_request
+)
+logger = logging.getLogger(__name__)
+ROUTER_VERSION = "8.9D"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -251,6 +257,64 @@ def copper_drivers(q, names, selected):
         f"{label(doc)} · [1] page 1 · [2] page 10."
     )
 
+def try_intelligent_route(query, metadata, docs):
+    """
+    Attempt intelligent query planning and execution.
+
+    Return None when the existing pipeline should
+    continue processing the question.
+    """
+
+    try:
+
+        result = intelligent_route(
+            query,
+            metadata,
+            docs
+        )
+
+        if not result.get("handled"):
+            return None
+
+        answer = result.get("answer")
+
+        if not isinstance(answer, str) or not answer.strip():
+            return None
+
+        plan = result.get("plan", {})
+
+        return {
+            "question": query,
+            "answer": answer,
+            "sources": [],
+            "engine": "intelligent_router",
+            "route": result["route"],
+            "intent": plan.get("intent"),
+            "query_plan": plan,
+            "corrections": result.get("corrections", []),
+            "records": result.get("records", []),
+            "planning_time": result.get("planning_time", 0),
+            "retrieval_time": max(
+                0,
+                result["total_time"]
+                - result["planning_time"]
+            ),
+            "generation_time": result["planning_time"],
+            "total_time": result["total_time"],
+            "input_tokens": result.get("input_tokens", 0),
+            "output_tokens": result.get("output_tokens", 0),
+            "tokens_per_second": 0,
+            "finish_reason": "metadata_lookup"
+        }
+
+    except Exception:
+
+        logger.exception(
+            "Intelligent routing failed. "
+            "Continuing through the existing pipeline."
+        )
+
+        return None
 
 def ask(query, model, embeddings, metadata, docs):
     query=repair(query)
@@ -277,9 +341,107 @@ def ask(query, model, embeddings, metadata, docs):
     if re.fullmatch(r"(?:compare |what were the )?(?:iron ore )?(?:q4 )?shipments(?: in (?:fy25|2025))?", q) and any(d["company"]=="Fortescue" for d in docs.values()):
         q = "compare " + " and ".join(sorted({d["company"].lower() for d in docs.values()})) + " " + q
         query=q
+    # Distinguish absolute increases from growth rates
+
+    growth_ranking = re.search(
+        r"\b(greatest|largest|biggest|highest)\b",
+        q
+    )
+
+    increase_request = re.search(
+        r"\b(increase|improvement|gain)\b",
+        q
+    )
+
+    percentage_request = re.search(
+        r"\b(percentage|percent|rate|"
+        r"yoy|year on year)\b",
+        q
+    ) or "%" in query
+
+    absolute_request = re.search(
+        r"\b(tonnes|tonnage|kt|mt|"
+        r"absolute|kilotonnes)\b",
+        q
+    )
+
+    if (
+        growth_ranking
+        and increase_request
+        and re.search(
+            r"\b(production|output)\b",
+            q
+        )
+    ):
+
+        if absolute_request:
+
+            return direct(
+                "An absolute production increase requires "
+                "verified production volumes for both "
+                "reporting periods. The current structured "
+                "growth data contains percentage changes."
+            )
+
+        if not percentage_request:
+
+            return dict(
+                direct(
+                    "Would you like to compare the percentage "
+                    "growth in production or the absolute "
+                    "increase in tonnes?"
+                ),
+                engine="clarification",
+                route="clarification",
+                clarification_type="growth_measure"
+            )
     names, error = scope(query, docs)
+
+    planner_attempted = False
+
     if error:
-        return direct(error)
+
+        # Preserve unsupported company safeguards
+        if company_names(query, docs):
+            return direct(error)
+
+        # Detect cross-company analytical questions
+        analytical_terms = re.search(
+            r"\b(highest|lowest|largest|smallest|"
+            r"biggest|greatest|fastest|slowest|"
+            r"most|least|rank|ranking|"
+            r"compare|comparison)\b",
+            q
+        )
+
+        company_terms = re.search(
+            r"\b(company|companies|producer|"
+            r"producers|miners|miner)\b",
+            q
+        )
+
+        if analytical_terms and company_terms:
+
+            planner_attempted = True
+
+            intelligent_result = try_intelligent_route(
+                query,
+                metadata,
+                docs
+            )
+
+            if intelligent_result is not None:
+                return intelligent_result
+
+            # Permit document retrieval across companies
+            # when the planner defers a research question.
+            names = sorted({
+                doc["company"]
+                for doc in docs.values()
+            })
+
+        else:
+            return direct(error)
     selected = [d for d in docs.values() if d["company"] in names]
     location = location_answer(query,selected)
     if location:
@@ -385,6 +547,45 @@ def ask(query, model, embeddings, metadata, docs):
     if numeric:
         return direct(numeric)
 
+        # --------------------------------------------------
+    # Phase 8.9B — Intelligent query planning
+    # --------------------------------------------------
+
+    research_question = re.search(
+        r"^(why|what drove|what caused|"
+        r"what factors|explain|describe|"
+        r"where|what happened)\b",
+        q
+    )
+
+    analytical_question = re.search(
+        r"\b(production|producer|producers|"
+        r"output|produce|produced|"
+        r"shipments?|shipped|"
+        r"processed|process|mined|"
+        r"growth|increase|decrease|"
+        r"highest|lowest|largest|"
+        r"smallest|biggest|greatest|"
+        r"ranking|rank|ore|tonnage)\b",
+        q
+    )
+
+    if (
+        not planner_attempted
+        and analytical_question
+        and not research_question
+        and not location_request(query)
+    ):
+
+        intelligent_result = try_intelligent_route(
+            query,
+            metadata,
+            docs
+        )
+
+        if intelligent_result is not None:
+            return intelligent_result
+        
     hits = retrieve(query, model, embeddings, metadata, docs, names)
     if not hits:
         return direct("No matching passages found.")
