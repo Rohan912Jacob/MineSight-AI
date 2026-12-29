@@ -1,10 +1,12 @@
 """MineSight's combined-index assistant. Keep the original BHP pipeline intact."""
 import re
 from time import perf_counter
+from src.company_rankings import company_ranking
 import pymupdf
 import logging
 
 from src.intelligent_router import intelligent_route
+from src.evidence_grounding import grounded_response
 from src.commodity_lookup import direct_lookup, production_table
 from src.conversational_analytics import generate_analytics_response
 from src.document_manager import DATA, list_reports, report_path
@@ -31,7 +33,7 @@ from src.location_lookup import (
     location_request
 )
 logger = logging.getLogger(__name__)
-ROUTER_VERSION = "8.12C"
+ROUTER_VERSION = "8.12E"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -342,6 +344,23 @@ def ask(query, model, embeddings, metadata, docs):
             engine="coverage_guard",
             route="unsupported"
         )
+
+        # Phase 8.12E — Evidence grounding
+
+    grounded = grounded_response(
+        query=query,
+        docs=docs,
+        metadata=metadata,
+        model=model,
+        embeddings=embeddings,
+        names=company_names(query, docs),
+        retrieve=retrieve,
+        direct=direct
+    )
+
+    if grounded is not None:
+        return grounded
+    
         # Phase 8.12C — Structured company comparisons
 
     comparison = structured_comparison(
@@ -357,6 +376,24 @@ def ask(query, model, embeddings, metadata, docs):
         )
 
         response.update(comparison)
+
+        return response
+
+        # Phase 8.12D — Deterministic company rankings
+
+    ranking = company_ranking(
+        query,
+        metadata,
+        docs
+    )
+
+    if ranking is not None:
+
+        response = direct(
+            ranking["answer"]
+        )
+
+        response.update(ranking)
 
         return response
 

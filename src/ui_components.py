@@ -23,10 +23,18 @@ def display_sources(sources):
                 f"**[{index}] {source['filename']}**"
             )
 
+            score = source.get("score")
+
+            retrieval_label = (
+                f"Similarity: {score:.4f}"
+                if score is not None
+                else "Exact evidence match"
+            )
+
             st.caption(
                 f"Page {source['page_number']}  •  "
                 f"{source['content_type'].title()}  •  "
-                f"Similarity: {source['score']:.4f}"
+                f"{retrieval_label}"
             )
 
             st.text(source["text"])
@@ -79,6 +87,26 @@ def identify_execution_type(result):
 
 def display_performance(result):
     """Display route-specific performance information."""
+    if result.get("engine") == "evidence_extract":
+
+        duration = format_duration(
+            result.get("total_time", 0)
+        )
+
+        if result.get("route") == "unsupported":
+
+            st.caption(
+                f"⚠️ Evidence unavailable · {duration}"
+            )
+
+        else:
+
+            st.caption(
+                f"📖 Extracted report evidence · "
+                f"{duration} · No generation tokens used"
+            )
+
+        return
 
     execution_type = identify_execution_type(result)
 

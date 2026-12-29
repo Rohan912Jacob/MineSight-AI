@@ -6,7 +6,7 @@ import json
 import math
 import re
 import statistics
-
+from evaluation.build_cases_v2 import extra_checks
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -31,12 +31,19 @@ OUTPUT_DIR = (
 # ---------------------------------------------------------
 
 def identify_route(result):
-    """Identify the effective response route."""
+    """Identify the effective execution route."""
 
     route = result.get("route")
     engine = result.get("engine")
 
-    if route in {"clarification", "unsupported"}:
+    if route in {
+        "clarification",
+        "unsupported",
+        "structured_analytics",
+        "evidence_extract",
+        "metadata",
+        "conversation_memory"
+    }:
         return route
 
     if result.get("response_type") == "analytics":
@@ -53,6 +60,9 @@ def identify_route(result):
 
     if engine == "clarification":
         return "clarification"
+
+    if engine == "evidence_extract":
+        return "evidence_extract"
 
     if result.get("finish_reason") == "metadata_lookup":
         return "direct"
@@ -422,6 +432,14 @@ def execute_case(case, resources):
         result,
         chart
     )
+    
+    checks.update(
+    extra_checks(
+        case,
+        result,
+        identify_route(result)
+    )
+)
 
     if "expected_setup_routes" in case:
 
