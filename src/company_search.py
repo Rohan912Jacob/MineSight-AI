@@ -504,15 +504,27 @@ def ask(query, model, embeddings, metadata, docs):
 
                     response = direct(answer)
 
-                    response["engine"] = (
-                        "analytical_calculation"
-                    )
+                response["engine"] = "analytical_calculation"
 
-                    response["calculation"] = (
-                        analytical_result["calculation"]
-                    )
+                response["calculation"] = analytical_result["calculation"]
 
-                    return response
+                response["records"] = analytical_result.get(
+                    "records", []
+                )
+
+                response["commodity"] = analytical_result.get(
+                    "commodity"
+                )
+
+                response["metric"] = analytical_result.get(
+                    "metric"
+                )
+
+                response["period"] = analytical_result.get(
+                    "period"
+                )
+
+                return response
 
             except (ValueError, OSError) as error:
 

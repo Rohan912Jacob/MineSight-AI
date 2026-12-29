@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-
+from src.analytical_charts import display_analytical_chart
 from src.charts import (
     production_chart,
     growth_chart
@@ -495,6 +495,13 @@ def display_assistant_response(result):
 
         st.markdown(result["answer"])
 
-        display_sources(result["sources"])
+        # Automatic analytical visualisations
+        display_analytical_chart(result)
 
+        # Document evidence
+        display_sources(
+            result.get("sources", [])
+        )
+
+        # Execution transparency
         display_performance(result)

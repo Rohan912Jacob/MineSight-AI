@@ -1,6 +1,6 @@
 import streamlit as st
 from src.production_dashboard import render_dashboard
-
+from uuid import uuid4
 st.set_page_config(
     page_title="MineSight AI",
     page_icon="⛏️",
@@ -235,6 +235,10 @@ if query:
                     st.session_state.conversation_state,
                     resolved_query,
                     result
+                )
+                result.setdefault(
+                "response_id",
+                uuid4().hex
                 )
             display_assistant_response(result)
 
