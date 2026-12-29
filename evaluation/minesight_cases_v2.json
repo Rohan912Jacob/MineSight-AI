@@ -1,0 +1,111 @@
+[
+    {
+        "id": 1,
+        "category": "numerical",
+        "question": "What was BHP's copper production in FY25?",
+        "expected": "BHP reported 2016.7 kt of copper.",
+        "expected_routes": ["sqlite"],
+        "values": ["2016.7 kt"],
+        "expected_chart": "none",
+        "smoke": true
+    },
+    {
+        "id": 2,
+        "category": "calculation",
+        "question": "What percentage of BHP's copper production came from Escondida in FY25?",
+        "expected": "Escondida contributed 64.70%.",
+        "expected_routes": ["calculation"],
+        "values": ["64.70%"],
+        "keywords": ["Escondida"],
+        "expected_chart": "donut",
+        "smoke": true
+    },
+    {
+        "id": 3,
+        "category": "calculation",
+        "question": "What was the difference in BHP copper production between Pampa Norte and Antamina in FY25?",
+        "expected": "An absolute difference of 148.7 kt.",
+        "expected_routes": ["calculation"],
+        "values": ["148.7 kt"],
+        "keywords": ["Pampa Norte", "Antamina"],
+        "expected_chart": "bar",
+        "smoke": true
+    },
+    {
+        "id": 4,
+        "category": "ranking",
+        "question": "Which company produced the most copper in 2025?",
+        "expected": "BHP ranked first with 2016.7 kt. Fortescue has no comparable observation.",
+        "expected_routes": ["structured_analytics"],
+        "values": ["2016.7 kt", "883 kt"],
+        "expected_first": {
+            "company": "BHP"
+        },
+        "expected_chart": "bar",
+        "smoke": true
+    },
+    {
+        "id": 5,
+        "category": "ranking",
+        "question": "Which BHP copper operation experienced the largest decline in FY25?",
+        "expected": "Antamina experienced a 17% decline.",
+        "expected_routes": ["calculation"],
+        "values": ["-17%"],
+        "expected_first": {
+            "operation": "Antamina"
+        },
+        "expected_chart": "bar",
+        "expected_rows": 5,
+        "smoke": true
+    },
+    {
+        "id": 6,
+        "category": "conversation",
+        "setup": [
+            "Which company produced the most copper?"
+        ],
+        "question": "2025",
+        "expected": "Resolve the reporting period and rank BHP first.",
+        "expected_setup_routes": ["clarification"],
+        "expected_routes": ["structured_analytics"],
+        "resolved_contains": ["copper", "2025"],
+        "values": ["2016.7 kt"],
+        "expected_first": {
+            "company": "BHP"
+        },
+        "expected_chart": "bar",
+        "smoke": true
+    },
+    {
+        "id": 7,
+        "category": "conversation",
+        "setup": [
+            "Which company achieved the greatest increase in copper production in 2025?",
+            "yes"
+        ],
+        "question": "percentage",
+        "expected": "Rio Tinto recorded the highest percentage growth at 11%.",
+        "expected_setup_routes": [
+            "clarification",
+            "clarification"
+        ],
+        "expected_routes": ["structured_analytics"],
+        "resolved_contains": ["percentage", "copper", "2025"],
+        "values": ["11%"],
+        "expected_first": {
+            "company": "Rio Tinto"
+        },
+        "expected_chart": "bar",
+        "smoke": true
+    },
+    {
+        "id": 8,
+        "category": "metadata",
+        "question": "Which company reports do you have?",
+        "expected": "Three reports covering BHP, Rio Tinto and Fortescue.",
+        "expected_routes": ["direct", "metadata"],
+        "keywords": ["BHP", "Rio Tinto", "Fortescue"],
+        "expected_chart": "none",
+        "smoke": true
+    }
+]
