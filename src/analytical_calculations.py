@@ -131,6 +131,19 @@ def calculate_contribution(operation, total):
     }
 
 
+def combined_numerator(rows, total):
+    """Add distinct reported operations after checking each against the same total."""
+    if not rows or len({r["operation"].casefold() for r in rows}) != len(rows):
+        raise ValueError("Expected distinct operations.")
+    for row in rows:
+        calculate_contribution(row, total)
+    if len(rows) == 1:
+        return rows[0]
+    return dict(rows[0], operation=" + ".join(r["operation"] for r in rows),
+                value=sum(r["value"] for r in rows),
+                label=" + ".join(r["operation"] for r in rows))
+
+
 def discover_operations(
     facts,
     company,

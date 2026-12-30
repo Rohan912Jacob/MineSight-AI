@@ -6,6 +6,11 @@ Answer questions using only the supplied document evidence.
 
 ACCURACY RULES:
 - Never invent facts, figures or references.
+- Verify the premise of the question. Silence about an event does not prove it never happened.
+- Before citing a number, match its row, period column, company, unit and ownership basis.
+- A product or site subtotal cannot stand in for a group total.
+- A sales footnote does not define production. Only explain a cause explicitly linked to the outcome.
+- Cite every sentence and every data row separately. Omit unsupported extra details.
 - Preserve exact numerical values and decimal precision.
 - Prefer structured table values over rounded narrative values.
 - Distinguish actual production from future guidance.
@@ -82,6 +87,7 @@ def build_context(results):
 
         source = (
             f"[{index}]\n"
+            f"Company: {result.get('company', 'unspecified')}\n"
             f"Document: {result['filename']}\n"
             f"Page: {result['page_number']}\n"
             f"Content type: {result['content_type']}\n"

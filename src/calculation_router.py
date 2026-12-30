@@ -17,10 +17,48 @@ from src.analytics_data import observations, fmt
 
 from src.analytical_calculations import (
     calculate_difference,
-    calculate_contribution,
+    calculate_contribution, combined_numerator,
     discover_operations,
     rank_operations
 )
+
+
+def overlapping_bases(query):
+    """Detect a request to sum overlapping ownership views, not to show both."""
+    text = normalise_query(query)
+    if (re.search(r"\b(?:excluding|without|instead|rather|except|not)\b", text)
+            or not re.search(r"\b(?:reported|attributable|equity share)\b", text)
+            or not re.search(r"\b100\s*(?:%|per\s*cent\b)|\bfull (?:basis|ownership)\b", query, re.I)):
+        return False
+    return bool(re.search(r"\b(?:sum|combine|combined|adding|aggregate)\b", text)
+                or (re.search(r"\badd\b", text) and
+                    re.search(r"\b(?:together|total|sum|plus)\b", text)))
+
+
+def guidance_comparison(query):
+    """Translate annual copper guidance questions for the existing PDF reader."""
+    text = normalise_query(query)
+    companies = extract_companies(query)
+    periods = extract_periods(query)
+    if companies == ["Rio Tinto"] and periods == ["2025"]:
+        company, period = "Rio Tinto", "2025"
+    elif companies == ["BHP"] and periods in (["FY25"], ["FY2025"]):
+        company, period = "BHP", "FY25"
+    else:
+        return None
+    if not {"copper", "guidance"} <= set(text.split()):
+        return None
+    if not re.search(r"\b(?:above|below|exceed|beat|miss|versus|vs|compare|against)\b", text):
+        return None
+    allowed = set((
+        "how much far by many what did was is the top of upper end lower bottom "
+        "above below exceed beat miss compare versus vs actual output production "
+        "against in its finish range to for kt mt copper guidance 2025 fy25 fy2025 "
+        "rio tinto riotinto bhp group annual please show and gap difference between"
+    ).split())
+    if set(text.split()) - allowed or "%" in query or re.search(r"\bkt\b.*\bmt\b|\bmt\b.*\bkt\b", text):
+        return None
+    return f"{company} copper production vs guidance {period} " + ("Mt" if "mt" in text.split() else "kt")
 
 
 def identify_calculation(query):
@@ -36,7 +74,8 @@ def identify_calculation(query):
     difference_terms = (
         r"\b(difference|how much more|"
         r"how much less|gap between|"
-        r"exceed by|percentage points)\b"
+        r"exceed by|percentage points?|by how many (?:kt|mt|kilotonnes)|"
+        r"how far apart|how many (?:kt|mt|kilotonnes) (?:more|less)|exceeded)\b"
     )
 
     ranking_terms = (
@@ -64,7 +103,7 @@ def identify_metric(query):
     growth_terms = (
         r"\b(growth|increase|decrease|"
         r"decline|improvement|change|"
-        r"grew|fell|yoy|percentage points)\b"
+        r"grew|fell|yoy|percentage points?)\b"
     )
 
     if re.search(growth_terms, text):
@@ -102,7 +141,7 @@ def handle_calculation(query, facts):
     if re.search(
         r"\b(guidance|forecast|shipments?|"
         r"expenditure|revenue|profit|"
-        r"costs?|prices?|why|processed|mined)\b",
+        r"costs?|prices?|why|processed|mined|quarter|quarterly|q[1-4]|monthly|daily)\b",
         text
     ):
         return None
@@ -203,7 +242,27 @@ def handle_calculation(query, facts):
 
     if calculation == "contribution":
 
-        if len(records) != 1 or not operations:
+        if not operations or len(records) != len(operations):
+            return None
+        combined = re.search(r"\b(together|combined|collectively|in total)\b", text)
+        if combined or len(records) > 1:
+            # Require explicit, distinct sites and reject unparsed qualifiers.
+            if not combined or len(records) < 2 or commodity != "Copper":
+                return None
+            remainder = text
+            for site in operations:
+                remainder, count = re.subn(
+                    rf"\b{re.escape(normalise_query(site))}\b", " ", remainder
+                )
+                if count != 1:
+                    return None
+            allowed = set(("what percentage of bhp group fy25 fy2025 copper came from "
+                           "together combined collectively in total and did contribute "
+                           "to production output reported the share proportion how much "
+                           "was by operations at account for accounted produced").split())
+            if set(remainder.split()) - allowed or any(r["page"] != 1 for r in records):
+                return None
+        if re.search(r"\b(each|separately|individually)\b", text):
             return None
 
         if metric != "production":
@@ -225,15 +284,11 @@ def handle_calculation(query, facts):
         if len(totals) != 1:
             return None
 
-        contribution = calculate_contribution(
-            records[0],
-            totals[0]
-        )
-
-        result["records"] = [
-            records[0],
-            totals[0]
-        ]
+        numerator = combined_numerator(records, totals[0])
+        contribution = calculate_contribution(numerator, totals[0])
+        result["records"] = [numerator, totals[0]]
+        parts = " + ".join(fmt(row["value"]) for row in records)
+        amount = f"({parts})" if len(records) > 1 else parts
 
         result["answer"] = (
             f"**{contribution['operation']}** accounted for "
@@ -241,7 +296,7 @@ def handle_calculation(query, facts):
             f"reported {commodity.lower()} production "
             f"in FY25.\n\n"
             f"**Calculation**\n\n"
-            f"{fmt(contribution['production'])} {unit} ÷ "
+            f"{amount} {unit} ÷ "
             f"{fmt(contribution['company_total'])} {unit} "
             f"× 100 = "
             f"**{contribution['contribution']}%**"

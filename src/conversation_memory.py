@@ -17,6 +17,83 @@ def _period(value):
     return re.sub(r"fy\s*(?:20)?(\d{2})", r"FY\1", value).replace("q", "Q")
 
 
+def _unit(text):
+    if re.search(r"\b(?:kt|kilotonnes?|thousand tonnes)\b", text):
+        return "kt"
+    if re.search(r"\b(?:mt|million tonnes)\b", text):
+        return "Mt"
+    return ""
+
+
+def _volume_followup(previous, text, company, raw):
+    """Resolve a single change to an annual or Q4 volume lookup."""
+    old = normalise_query(previous)
+    if re.search(r"\b(?:q[1-4]|fy ?(?:20)?\d{2}|20\d{2})\b", text) and text.startswith("keep ") and "ship" not in old:
+        return None
+    if company not in {"BHP", "Fortescue", "Rio Tinto"} or re.search(
+        r"\b(?:compare|versus|why|growth|increase|decline|guidance|forecast|"
+        r"costs?|sales|difference|percentage|rank|highest|lowest|most|least|"
+        r"combined|quarter|half|monthly|daily|excluding|without|both|each)\b", old
+    ):
+        return None
+    periods = re.findall(r"\b(?:q[1-4] )?(?:fy ?(?:20)?\d{2}|20\d{2})\b", old)
+    if len(periods) != 1 or re.search(r"\bq[1-3]\b", old):
+        return None
+    period = _period(periods[0])
+    unit = _unit(text) or _unit(old)
+    suffix = f" in {unit}" if unit else ""
+    target = re.sub(r"^(?:and|what about|how about|now) ", "", text)
+    target = re.sub(r"^(?:for )?(?:the )?", "", target)
+    target = re.sub(r"(?: alone| only)?(?: still)?(?: in (?:kt|mt|kilotonnes|million tonnes))?$", "", target)
+    if company == "Fortescue" and re.search(r"\b(?:shipments?|ship|shipped)\b", old):
+        if re.search(r"\b(?:processed|mined|hematite|bridge|production|fines|lump)\b", old):
+            return None
+        switch = re.fullmatch(
+            r"(?:keep ((?:q4 )?(?:fy ?(?:20)?\d{2}|20\d{2})) (?:but |and )?)?"
+            r"(?:switch to |use )?(?:the )?(?:(?:fortescue|fmg|its) )?"
+            r"(own share|share|attributable(?: share)?|100(?: percent)?(?: basis)?|group total)", target
+        )
+        if switch:
+            if switch[1] and _period(switch[1]) != period:
+                return None
+            if switch[2].startswith("100") and "%" not in raw and "percent" not in text:
+                return None
+            if switch[2].startswith(("100", "group")):
+                return f"What were Fortescue's group iron ore shipments on a 100% basis in {period}{suffix}?"
+            return f"What was Fortescue's share of iron ore shipments in {period}{suffix}?"
+        return None
+
+    if re.search(r"\bhow (?:much|many)\b.*\breport(?:ed)? (?:from|at)\b", old):
+        old += " production"
+    if company != "BHP" or not re.search(r"\b(?:production|produce|produced|output)\b", old):
+        return None
+    if re.search(r"\b(?:100|attributable|share|shipments?|processed|mined)\b", old):
+        return None
+    ops = identify_entities(previous)
+    products = identify_commodities(previous)
+    if len(ops) > 1 or len(products) != 1 or not re.fullmatch(r"(?:Q4 )?FY\d{2}", period):
+        return None
+    other = next((name for name, aliases in COMPANY_ALIASES.items() if target in aliases), None)
+    if other in {"BHP", "Rio Tinto", "Fortescue"} and text.startswith(("what about ", "how about ", "and ")):
+        return f"What was {other}'s {products[0].lower()} production in {period}{suffix}?"
+    if target in {"june quarter", "fourth quarter", "last quarter", "q4"}:
+        period = "Q4 " + period.removeprefix("Q4 ")
+    elif target in {"full year", "annual figure", "whole year"}:
+        period = period.removeprefix("Q4 ")
+    else:
+        site = re.sub(r"^(?:give |show )?(?:the )?same year(?: s)? figure for ", "", target)
+        new = identify_entities(site)
+        if len(new) != 1 or normalise_query(new[0]) != site:
+            return None
+        if products != ["Copper"] or new[0] not in {
+            "Antamina", "Carajás", "Escondida", "Pampa Norte", "Copper South Australia"
+        }:
+            return None
+        ops = new
+    where = f" at {ops[0]}" if ops else ""
+    return f"What was BHP's {products[0].lower()} production{where} in {period}{suffix}?"
+
+
 def resolve_query(query, messages):
     """Return a standalone question. Unrecognised requests pass through unchanged."""
     if not messages or messages[-1].get("role") != "assistant":
@@ -38,6 +115,10 @@ def resolve_query(query, messages):
         }:
             return f"How many pages does the {company + ' ' if company else ''}report contain?"
         return query
+
+    followup = _volume_followup(previous, text, company, query)
+    if followup:
+        return followup
 
     # A full new question never inherits old slots.
     match = re.fullmatch(
@@ -95,6 +176,8 @@ def resolve_query(query, messages):
     metric = f"{owner}{commodity.lower()} production"
     if guidance:
         metric += " guidance"
+    if new_company and _unit(old):
+        metric += " in " + _unit(old)
     when = ("for " if guidance else "in ") + period
     if len(operations) > 1:
         if not adding and not is_comparison_query(previous):

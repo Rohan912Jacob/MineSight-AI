@@ -47,13 +47,37 @@ SAFE = set(
         "reported annual full year q4 both 100 basis percent on a kt mt t content figure "
         "range guidance growth yoy change fell more percentage terms declines decline "
         "which faster higher lower increased decreased by their 2025 2026 third party "
-        "shipments shipment b2o3 to please state calendar as"
+        "shipments shipment b2o3 to please state calendar as consolidated"
     ).split()
 )
 
 
+def ownership_request(question):
+    """Canonicalise only a single BHP iron ore operation and FY period."""
+    q = re.sub(r"\s+", " ", question.casefold().replace("’", "'")).strip(" ?.").replace("bhp's", "bhp")
+    if not re.search(r"\b(?:100\s*(?:%|percent\b|per cent\b)|full (?:ownership|basis))", q):
+        return None
+    if len(re.findall(r"\b(?:waio|samarco)\b", q)) != 1:
+        return None
+    if len(re.findall(r"\b(?:fy\s*(?:20)?\d\d|20\d\d)\b", q)) != 1:
+        return None
+    if not re.search(r"\bfy\s*(?:20)?25\b", q):
+        return None
+    q = re.sub(r"\b(?:fourth|last|final|june) quarter (?:of )?", "q4 ", q)
+    q = re.sub(r"\bfull ownership(?: (?:figure|basis|volume|output))?\b|\bfull basis\b",
+               "100% basis", q)
+    q = re.sub(r"\b100\s*per cent\b", "100%", q)
+    q = re.sub(r"\baccording to bhp\b", "bhp", q)
+    q = re.sub(r"^(?:convert|express) ", "give ", q)
+    if "iron ore" not in q:
+        q = re.sub(r"\b(waio|samarco)\b", r"\1 iron ore", q)
+    return q
+
+
 def plan(question, company):
 
+    if company == "BHP":
+        question = ownership_request(question) or question
     requested_basis = extract_basis(question)
 
     # Handle explicitly excluded 100% ownership.
@@ -140,7 +164,13 @@ def plan(question, company):
     full = has("100")
     if full and (not bhp or not re.search(r"100\s*(%|percent\b)", question, re.I)):
         return
-    if has("basis") and not (full or has("standard|reported")):
+    consolidated = has("consolidated")
+    if consolidated and (
+        company != RIO or products != ["copper"] or ops
+        or requested_basis != "consolidated" or has("reported|standard|share|100")
+    ):
+        return
+    if has("basis") and not (full or consolidated or has("standard|reported")):
         return
     if has("percent") and not full and not change:
         return
@@ -173,9 +203,8 @@ def plan(question, company):
         for op in names:
             for basis in bases:
                 for metric in metrics:
-                    requests.append(
-                        (product, op, basis if bhp else None, metric, period)
-                    )
+                    selected_basis = basis if bhp else ("consolidated" if consolidated else None)
+                    requests.append((product, op, selected_basis, metric, period))
     if len(requests) == 1 and has("both|compare|versus|vs|comparison"):
         return
     return requests, unit
@@ -191,6 +220,12 @@ def render(db, requests, unit, company, doc):
             product=? AND operation=? AND (? IS NULL OR basis=?) AND metric=? AND period=?""",
             (company, doc["filename"], product, op, basis, basis, metric, period),
         ).fetchall()
+        if (not matches and company == "BHP" and len(requests) == 1
+                and product == "Iron ore" and op in {"WAIO", "Samarco"}
+                and metric == "production" and period == "Q4 FY25" and basis == "100%"):
+            return (f"The structured snapshot has no verified {period} iron ore production "
+                    f"figure for {op} on a 100% basis. The reported share and annual "
+                    "volume cannot substitute for that quarter.")
         if len(matches) != 1:
             return None
         r = matches[0]

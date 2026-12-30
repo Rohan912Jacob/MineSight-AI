@@ -1,4 +1,4 @@
-"""Bounded extractive answers and aggregation safeguards for MineSight 8.12E."""
+"""Bounded extractive answers and aggregation safeguards for MineSight 8.15E."""
 import re
 from time import perf_counter
 
@@ -43,6 +43,25 @@ def aggregation_warning(query):
 def evidence_spec(query, names):
     """Return a supported prose question scope. Leave other intents alone."""
     q = flat(query).casefold()
+    if names == ["BHP"] and not re.search(
+            r"\b(?:q[1-4]|quarter|half|h[12]|compare|rank|how much|how many|"
+            r"forecast|guidance|costs?|prices?|zinc|gold|revenue|sales)\b", q):
+        years = re.findall(r"\b(?:fy\s*\d{2,4}|20\d\d)\b", q)
+        if all(y.replace(" ", "") in {"2025", "fy25", "fy2025"} for y in years):
+            assets = mentioned(q, COPPER_ASSETS)
+            if (assets == ["Antamina"] and "copper" in q
+                    and re.search(r"\b(?:why|factors?|caused|drivers?|explain|link|drove)\b", q)
+                    and re.search(r"\b(?:fall|fell|drop|declin\w*|decreas\w*|lower|reduction)\b", q)):
+                return ("decline", "Antamina")
+            if (assets == ["Copper South Australia"]
+                    and re.search(r"\b(?:outage|interruption|disruption|shutdown)\b", q)
+                    and re.search(r"\b(?:impact|affect\w*|effect|why|how)\b", q)):
+                return ("outage", "Copper South Australia")
+            if (re.search(r"\b(?:jansen stage 2|js2)\b", q)
+                    and not re.search(r"\b(?:stage 1|js1)\b", q)
+                    and re.search(r"\b(?:why|reasons?|explain)\b", q)
+                    and re.search(r"\b(?:timing|schedule|delay\w*|extension|defer\w*|postpone\w*)\b", q)):
+                return ("timing", "Jansen Stage 2")
     if len(names) != 1 or re.search(
             r"\b(?:compare|comparison|versus|vs|rank|how much|how many|q[123]|"
             r"202[0-46-9]|20[3-9]\d|fy\s*\d{2,4})\b", q):
@@ -50,7 +69,7 @@ def evidence_spec(query, names):
     if names[0] == "Rio Tinto":
         ops = mentioned(q, OPERATIONS)
         if (not ops and "copper" in q and re.search(r"\b(?:purchased|tolled)\b",q)
-                and "concentrate" in q and re.search(r"\b(?:account|treated|include|included|excluded|sales|revenue)\b",q)
+                and "concentrate" in q and re.search(r"\b(?:account|treat|treated|treatment|include|included|excluded|sales|revenue)\b",q)
                 and not re.search(r"\b(?:why|cost|price|margin|profit|volume|quantity)\b",q)):
             return ("accounting", "Rio Tinto")
         if (len(ops) == 1 and "q4" in q and "concentrator" in q
@@ -83,6 +102,21 @@ def passages(spec, text):
                     yield quote
             continue
         prose = flat(part)
+        if kind == "decline":
+            for match in re.finditer(
+                    r"\bAt Antamina, copper production decreased [^.]{1,100}?"
+                    r"reflecting lower concentrator throughput and a decline in feed grade\.", prose, re.I):
+                yield match[0]
+            continue
+        if kind == "outage":
+            match = re.search(
+                r"\bCopper South Australia\s+[\d,.]+ kt [^.!?]{0,45}"
+                r"Strong underlying performance [^.]{1,160}\. "
+                r"Full year production declined marginally due to the [^.]{1,100}"
+                r"weather-related power outage in Q2\.", prose, re.I)
+            if match:
+                yield match[0]
+            continue
         if kind == "accounting":
             pattern = (r"\bPurchased and tolled copper concentrates are excluded from "
                        r"[^.]{1,115}\. Sales of cathodes produced from purchased concentrate "
@@ -141,6 +175,8 @@ def grounded_response(query, docs, metadata, model, embeddings, names, retrieve,
     body = (f"**{spec[1]}** · {company} · 2025\n\n"
             f"> {source['text']} [1]\n\n"
             f"**Source** — {title}, page {source['page_number']}.")
+    if spec[0] == "outage" and "smelter" in query.lower():
+        body += "\n\nThe cited passage does not establish a separate smelter interruption."
     return dict(direct(body),engine="evidence_extract",route="evidence_extract",
                 sources=[source],validation="scoped source excerpt",
                 retrieval_time=perf_counter()-start)

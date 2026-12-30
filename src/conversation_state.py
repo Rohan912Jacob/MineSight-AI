@@ -132,8 +132,9 @@ def resolve_pending_clarification(query, state):
     if state.pending_type == "reporting_period":
 
         match = re.fullmatch(
-            r"(?:(?:in|for) )?"
-            r"((?:q[1-4] )?(?:fy ?(?:20)?\d{2}|20\d{2}))",
+            r"(?:(?:use|in|for) )?(?:the )?(?:annual )?"
+            r"((?:q[1-4] )?(?:fy ?(?:20)?\d{2}|20\d{2}))"
+            r"(?: figures?| data| results?)?(?: and show the (?:leader|winner))?(?: please)?",
             text
         )
 
@@ -150,7 +151,7 @@ def resolve_pending_clarification(query, state):
             state.reset()
 
             return (
-                original.rstrip("?.")
+                original.rstrip("?.").replace(", ", " ")
                 + f" in {period}?"
             )
 
@@ -173,6 +174,8 @@ def resolve_conversation(query, messages, docs, state):
 
     if pending_result is not None:
 
+        state.original_question = query
+        state.companies = company_names(pending_result, docs)
         state.resolved_question = pending_result
 
         return pending_result
@@ -296,8 +299,8 @@ def update_clarification_state(
         state.pending_type = "growth_measure"
 
     elif (
-        "which reporting period" in answer
-        and "?" in answer
+        result.get("clarification_type") == "reporting_period"
+        or ("which reporting period" in answer and "?" in answer)
     ):
 
         state.pending_question = resolved_query

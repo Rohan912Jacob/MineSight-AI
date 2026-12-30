@@ -21,6 +21,7 @@ from src.production_queries import answer as sql_answer
 from src.structured_comparisons import structured_comparison
 from src.coverage_guard import coverage_message
 from src.calculation_router import (
+    overlapping_bases, guidance_comparison,
     identify_calculation,
     handle_calculation
 )
@@ -33,7 +34,7 @@ from src.location_lookup import (
     location_request
 )
 logger = logging.getLogger(__name__)
-ROUTER_VERSION = "8.12E"
+ROUTER_VERSION = "8.15E"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -320,13 +321,58 @@ def try_intelligent_route(query, metadata, docs):
 
         return None
 
+def lookup_wording(query, names):
+    """Translate unambiguous volume wording for the existing bounded readers."""
+    if len(names) != 1:
+        return None
+    company = names[0]
+    text = re.sub(r"\s+", " ", query.lower().replace("’", "'")).strip(" ?.").replace("'s ", " ")
+    if re.search(r"\b(?:why|explain|drivers?|caused|impact|growth|rank|difference|"
+                 r"more|less|per|each|average|excluding|except|exclude|daily|monthly|"
+                 r"percentage|contribution|share|combined|together|versus|compare|"
+                 r"change|increase|decrease|cost|price|sales|forecast|projected)\b|%",
+                 re.sub(r"\b100\s*%", "100 percent", text)):
+        return None
+    if len(re.findall(r"\b(?:fy\s*(?:20)?\d\d|20\d\d)\b", text)) != 1:
+        return None
+    original = text
+    if company == "Rio Tinto":
+        text = re.sub(r"\b(?:last|fourth|final) quarter (?:of )?(20\d\d)\b", r"q4 \1", text)
+        text = re.sub(r"^express ", "give ", text)
+    elif company in ("BHP", "Fortescue"):
+        if "calendar" in text:
+            return None
+        text = re.sub(r"\b(?:june|last|fourth|final) quarter (?:of )?(fy(?:20)?\d\d)\b", r"q4 \1", text)
+        text = re.sub(r"\b(?:twelve|12) months (?:to|ending|ended) (?:30 )?june (20\d\d)\b", r"fy\1", text)
+        if company == "Fortescue":
+            text = re.sub(r"\bore (?:went|passed) through (fortescue|fmg) processing\b",
+                          r"ore did \1 process", text)
+            text = re.sub(r"\bwhat tonnage of\b", "how much", text)
+        else:
+            text = re.sub(r"\bwestern australia nickel\b", "nickel", text)
+            text = re.sub(r"\bnsw energy coal\b", "nswec energy coal", text)
+            text = re.sub(r"\bguidance interval\b", "guidance range", text)
+            text = re.sub(r"\bwhat did bhp report for\b", "what was bhp", text)
+            if re.search(r"\b(?:kt|mt|kilotonnes?|million tonnes)\b", text):
+                text = re.sub(r"\bcontribute(?:d)? to bhp\b", "produce for bhp", text)
+    else:
+        return None
+    if text == original:
+        return None
+    text = re.sub(r"\b(?:during|over)\b", "in", text)
+    text = re.sub(r"\b(?:in|for) the (q4|fy\d+)\b", r"in \1", text)
+    text = re.sub(r"\b(kilotonnes?)\b", "kt", text)
+    return text
+
+
 def ask(query, model, embeddings, metadata, docs):
     query=repair(query)
+    original_query = query
     start = perf_counter()
 
     def direct(answer):
         elapsed = perf_counter() - start
-        return dict(question=query, answer=answer, sources=[], finish_reason="metadata_lookup",
+        return dict(question=original_query, answer=answer, sources=[], finish_reason="metadata_lookup",
                     retrieval_time=elapsed, total_time=elapsed, generation_time=0,
                     input_tokens=0, output_tokens=0, tokens_per_second=0)
 
@@ -345,7 +391,20 @@ def ask(query, model, embeddings, metadata, docs):
             route="unsupported"
         )
 
-        # Phase 8.12E — Evidence grounding
+    if overlapping_bases(query):
+        return dict(direct(
+            "Adding reported and full-basis volumes for the same operation would "
+            "double-count the reported share. Use one basis or compare them side by side."
+        ), engine="coverage_guard", route="unsupported")
+
+    comparison_query = guidance_comparison(query)
+    if comparison_query:
+        value = lookup(comparison_query, company_names(query, docs), metadata, docs)
+        if value:
+            return dict(direct(value), engine="production_lookup", route="direct",
+                        lookup_query=comparison_query)
+
+    # Phase 8.12E — Evidence grounding
 
     grounded = grounded_response(
         query=query,
@@ -529,7 +588,27 @@ def ask(query, model, embeddings, metadata, docs):
             suffix = f" — **{page_count(d)} pages**" if intent == "document_page_count" else ""
             items.append("- " + label(d) + suffix)
         return direct("### Indexed reports\n\nTotal indexed reports: **" + str(len(selected)) + "**\n\n" + "\n".join(items))
-        # Phase 8.8 — Deterministic analytical calculations
+    # Try a bounded numerical lookup before annual calculations.
+    wording = lookup_wording(query, names) if query == original_query else None
+    if wording and len(selected) == 1:
+        if names == ["Fortescue"]:
+            from src.fortescue import answer as fortescue_lookup
+            value = fortescue_lookup(normalise_query(wording), names, metadata)
+            if not (value or "").startswith("| Company"):
+                value = None
+        else:
+            value = sql_answer(wording, names, metadata, docs)
+        if value and re.search(r"\bq4\b", wording) and not re.search(r"\bq4\b", value, re.I):
+            value = None
+        if value:
+            return dict(direct(value), engine="sqlite", lookup_query=wording)
+
+        # Do not let an explicit fourth quarter degrade to annual data.
+        if re.search(r"\bq4\b", wording) and not re.search(r"\bq4\b", q):
+            query = wording
+            q = normalise_query(query)
+
+    # Phase 8.8 — Deterministic analytical calculations
 
     calculation = identify_calculation(query)
 
@@ -540,7 +619,7 @@ def ask(query, model, embeddings, metadata, docs):
             r"recovery|recoveries|capacity|"
             r"emissions?|productivity|"
             r"profitability|efficiency|"
-            r"forecast|guidance|quarterly|"
+            r"forecast|guidance|quarterly|quarter|quarters|q[1-4]|"
             r"monthly|sales|exports?|"
             r"prices?|costs?|revenue)\b",
             q
@@ -630,7 +709,7 @@ def ask(query, model, embeddings, metadata, docs):
         return direct(exact)
     numeric = lookup(query, names, metadata, docs)
     if numeric:
-        return direct(numeric)
+        return dict(direct(numeric), engine="production_lookup", route="direct")
 
         # --------------------------------------------------
     # Phase 8.9B — Intelligent query planning
@@ -671,6 +750,7 @@ def ask(query, model, embeddings, metadata, docs):
         if intelligent_result is not None:
             return intelligent_result
         
+    query = original_query if wording else query
     hits = retrieve(query, model, embeddings, metadata, docs, names)
     if not hits:
         return direct("No matching passages found.")
