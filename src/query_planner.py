@@ -1,4 +1,5 @@
 from copy import deepcopy
+from src.comparison_targets import bind_comparison
 import re
 
 STRUCTURED_METRICS = {
@@ -272,6 +273,8 @@ def create_query_plan(validated_result, available_companies):
             plan["route"] = "rag"
             plan["requires_llm"] = True
 
+        if plan["route"] in {"sqlite", "structured_analytics"}:
+            bind_comparison(plan)
         return plan
 
     # --------------------------------------------------

@@ -1,3 +1,4 @@
+from src.comparison_targets import valid_targets
 from src.analytics_data import (
     load_facts,
     observations,
@@ -267,6 +268,26 @@ def execute_lookup(records):
 
     return records
 
+def _target_rows(records, plan):
+    """Require one unambiguous observation per requested target."""
+    if not valid_targets(plan):
+        raise ValueError("Please specify one product and scope per company.")
+    selected = []
+    for target in plan["targets"]:
+        operation = target["operation"]
+        part = dict(plan, companies=[target["company"]], commodities=[target["product"]],
+                    operations=[operation] if operation else [])
+        rows = select_company_rows(filter_records(records, part), part)
+        if len(rows) != 1:
+            raise ValueError(
+                f"Expected one matching observation for {target['company']} "
+                f"({target['product']}, {operation or 'company scope'}). "
+                "Please check the reporting period and ownership basis."
+            )
+        selected.append(rows[0])
+    return selected
+
+
 def execute_plan(plan, facts):
     """Execute a supported structured query plan."""
 
@@ -348,6 +369,20 @@ def execute_plan(plan, facts):
         view,
         unit
     )
+
+    if plan.get("targets"):
+        try:
+            selected = _target_rows(records, plan)
+            ordered = (execute_ranking(selected, plan["ranking_direction"])
+                       if plan["intent"] == "ranking" else execute_comparison(selected))
+            if any(row["metric"] != metric for row in ordered):
+                raise ValueError("Please specify the shipment type for each scope.")
+        except ValueError as error:
+            result.update(status="clarification", message=str(error))
+            return result
+        result.update(records=ordered,
+                      warnings=validate_comparability(selected))
+        return result
 
     records = filter_records(records, plan)
 

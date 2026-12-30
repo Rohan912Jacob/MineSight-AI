@@ -116,6 +116,12 @@ def resolve_query(query, messages):
             return f"How many pages does the {company + ' ' if company else ''}report contain?"
         return query
 
+    from src.metric_followups import metric_reply
+
+    resolved = metric_reply(previous, text, company)
+    if resolved:
+        return resolved
+
     followup = _volume_followup(previous, text, company, query)
     if followup:
         return followup

@@ -32,24 +32,40 @@ def extract_companies(query):
     return companies
 
 
+_QUARTERS = {
+    "first": 1, "1st": 1, "second": 2, "2nd": 2,
+    "third": 3, "3rd": 3, "fourth": 4, "4th": 4, "final": 4,
+}
+_QUARTER = re.compile(
+    r"\b(?:q\s*([1-4])|(" + "|".join(_QUARTERS) + r")[ -]+quarter)\b", re.I
+)
+_YEAR = r"\b(?:FY\s*(?:20)?\d{2}|20\d{2})\b"
+
+
 def extract_periods(query):
-    """Extract financial years, quarters and calendar years."""
+    """Keep explicit quarter and year together, including year-first forms."""
+    def quarter(match):
+        return "Q" + (match[1] or str(_QUARTERS[match[2].lower()]))
 
+    text = _QUARTER.sub(quarter, query)
+    text = re.sub(r"\blast quarter of (?=" + _YEAR + ")", "Q4 ", text, flags=re.I)
     pattern = (
-        r"\b(?:Q[1-4]\s+)?"
-        r"(?:FY\s*(?:20)?\d{2}|20\d{2})\b"
+        rf"\b(Q[1-4])\b[ -]+(?:(?:of|in)\s+)?({_YEAR})"
+        rf"|({_YEAR})[ -]+(Q[1-4])\b|({_YEAR})"
     )
+    periods = []
+    for q1, y1, y2, q2, year in re.findall(pattern, text, re.I):
+        value = re.sub(r"\s+", "", y1 or y2 or year)
+        periods.append(f"{q1 or q2} {value}".strip().upper())
+    return list(dict.fromkeys(periods))
 
-    matches = re.findall(
-        pattern,
-        query,
-        flags=re.IGNORECASE
-    )
 
-    return list(dict.fromkeys(
-        re.sub(r"FY\s+", "FY", value.upper())
-        for value in matches
-    ))
+def _ambiguous_quarter(query, periods):
+    # Never turn an unresolved quarter request into an annual lookup.
+    markers = re.findall(r"\b(?:q\s*[1-4]|quarters?(?![ -]+ends?\b)|quarterly)\b", query, re.I)
+    if not markers:
+        return False
+    return len(markers) > 1 or not any(p.startswith("Q") for p in periods)
 
 
 def extract_basis(query):
@@ -201,7 +217,14 @@ def validate_intent(query, parsed_intent):
 
     # 2. Commodity validation
 
-    commodities = identify_commodities(query)
+    commodities = list(identify_commodities(query))
+    # Supplement incomplete alias coverage with explicit report products.
+    # Never merge unverified model suggestions into an explicit selection.
+    for product in ("Alumina", "Bauxite", "Primary aluminium", "Recycled aluminium"):
+        if product not in commodities and re.search(
+            rf"\b{re.escape(product.casefold())}\b", text
+        ):
+            commodities.append(product)
 
     if commodities:
         update("commodities", commodities)
@@ -231,7 +254,10 @@ def validate_intent(query, parsed_intent):
 
     periods = extract_periods(query)
 
-    if len(periods) == 1:
+    unclear_quarter = _ambiguous_quarter(query, periods)
+    if unclear_quarter or len(periods) > 1:
+        update("period", None)
+    elif len(periods) == 1:
         update("period", periods[0])
 
     elif len(periods) == 0:
@@ -266,7 +292,8 @@ def validate_intent(query, parsed_intent):
     growth_terms = re.search(
         r"\b(growth|improvement|improved|increase|"
         r"increased|decrease|decreased|decline|"
-        r"declined|grew|yoy)\b",
+        r"declined|grew|yoy|percentage changes?|percent changes?|"
+        r"per cent changes?)\b",
         text
     )
 
@@ -407,7 +434,7 @@ def validate_intent(query, parsed_intent):
     # 12. Multiple reporting periods
     # --------------------------------------------------
 
-    if len(periods) > 1:
+    if unclear_quarter or len(periods) > 1:
         update("requires_clarification", True)
 
     return {

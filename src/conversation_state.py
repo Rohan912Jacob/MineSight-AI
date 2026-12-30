@@ -167,6 +167,16 @@ def resolve_pending_clarification(query, state):
 def resolve_conversation(query, messages, docs, state):
 
     from src.company_search import company_names
+    # A reset with a new question takes precedence over pending clarifications.
+    reset = re.fullmatch(
+        r"(?:forget (?:the |those )?(?:production numbers|previous question|previous topic|that)|"
+        r"new (?:topic|question)|start over)[.,:!?]+\s*(.+)", query.strip(), re.I | re.S
+    )
+    if reset:
+        state.reset()
+        messages = []
+        query = reset[1].strip()
+
     pending_result = resolve_pending_clarification(
         query,
         state

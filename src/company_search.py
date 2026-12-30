@@ -28,6 +28,8 @@ from src.calculation_router import (
 )
 
 from src.analytics_data import load_facts
+from src.derived_metrics import derived_response
+from src.metric_followups import contextual_lookup, lookup_form
 
 from src.location_lookup import (
     repair,
@@ -35,7 +37,7 @@ from src.location_lookup import (
     location_request
 )
 logger = logging.getLogger(__name__)
-ROUTER_VERSION = "8.18"
+ROUTER_VERSION = "9.7"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -328,6 +330,14 @@ def lookup_wording(query, names):
         return None
     company = names[0]
     text = re.sub(r"\s+", " ", query.lower().replace("’", "'")).strip(" ?.").replace("'s ", " ")
+    # Preserve the product, reporting column and requested unit for the SQL reader.
+    if company == "Rio Tinto" and re.fullmatch(
+        r"(?:in (?:mt|kt),? )?how (?:much|many) bauxite did rio tinto ship to third parties "
+        r"in q4 2025(?: on its share basis)?(?: in (?:mt|kt))?", text
+    ):
+        units = re.findall(r"\b(?:mt|kt)\b", text)
+        if len(units) <= 1:
+            return "Rio Tinto bauxite third party shipments Q4 2025 share " + " ".join(units)
     if re.search(r"\b(?:why|explain|drivers?|caused|impact|growth|rank|difference|"
                  r"more|less|per|each|average|excluding|except|exclude|daily|monthly|"
                  r"percentage|contribution|share|combined|together|versus|compare|"
@@ -337,9 +347,13 @@ def lookup_wording(query, names):
     if len(re.findall(r"\b(?:fy\s*(?:20)?\d\d|20\d\d)\b", text)) != 1:
         return None
     original = text
+    if company in {"Rio Tinto", "BHP"}:
+        text = lookup_form(query, company)
     if company == "Rio Tinto":
         text = re.sub(r"\b(?:last|fourth|final) quarter (?:of )?(20\d\d)\b", r"q4 \1", text)
         text = re.sub(r"^express ", "give ", text)
+        text = re.sub(r"\b(?:the )?(?:final|last) three months of (20\d\d)\b", r"q4 \1", text)
+        text = re.sub(r"\bon (?:a )?b2o3 content basis\b", "b2o3 content", text)
     elif company in ("BHP", "Fortescue"):
         if "calendar" in text:
             return None
@@ -350,6 +364,8 @@ def lookup_wording(query, names):
                           r"ore did \1 process", text)
             text = re.sub(r"\bwhat tonnage of\b", "how much", text)
         else:
+            text = re.sub(r"\b(?:the )?quarter end(?:ed|ing) 30 june 2025\b", "q4 fy25", text)
+            text = re.sub(r"\bdid bhp report for q4 fy25\b", "did bhp produce in q4 fy25", text)
             text = re.sub(r"\bwestern australia nickel\b", "nickel", text)
             text = re.sub(r"\bnsw energy coal\b", "nswec energy coal", text)
             text = re.sub(r"\bguidance interval\b", "guidance range", text)
@@ -377,7 +393,10 @@ def ask(query, model, embeddings, metadata, docs):
                     retrieval_time=elapsed, total_time=elapsed, generation_time=0,
                     input_tokens=0, output_tokens=0, tokens_per_second=0)
 
-        # Phase 8.12A — Early coverage validation
+    # Only exact guidance bounds and verified prior-year table columns.
+    contextual = contextual_lookup(query, company_names(query, docs), metadata, docs, load_facts)
+    if contextual is not None:
+        return {**direct(contextual["answer"]), **contextual}
 
     coverage_issue = coverage_message(
         query,
@@ -401,6 +420,10 @@ def ask(query, model, embeddings, metadata, docs):
             "Adding reported and full-basis volumes for the same operation would "
             "double-count the reported share. Use one basis or compare them side by side."
         ), engine="coverage_guard", route="unsupported")
+
+    derived = derived_response(query, company_names(query, docs), metadata, docs)
+    if derived is not None:
+        return {**direct(derived["answer"]), **derived}
 
     comparison_query = guidance_comparison(query)
     if comparison_query:

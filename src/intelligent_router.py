@@ -11,6 +11,7 @@ from src.intent_parser import parse_intent
 from src.intent_validator import validate_intent
 from src.query_planner import create_query_plan
 from src.query_executor import execute_plan
+from src.comparison_targets import valid_targets
 
 from src.analytics_data import load_facts, fmt
 
@@ -67,7 +68,8 @@ def format_structured_answer(result, plan, docs):
 
     intent = plan["intent"]
 
-    commodity = records[0]["product"]
+    mixed = len({r["product"] for r in records}) > 1
+    commodity = "Annual production" if mixed else records[0]["product"]
 
     metric = records[0]["metric"].replace(
         "_", " "
@@ -102,7 +104,22 @@ def format_structured_answer(result, plan, docs):
     # Ranking summary
     # --------------------------------------------------
 
-    if intent == "ranking":
+    if plan.get("targets") and len(records) == 2:
+        if mixed:
+            for row in records:
+                movement = "rose" if row["value"] > 0 else "fell" if row["value"] < 0 else "was unchanged"
+                lines.append(f"**{row['company']}** · {row['product']} production {movement} "
+                             f"({display_value(row)}).")
+                lines.append("")
+        elif records[0]["value"] == records[1]["value"]:
+            lines.extend(["Both scopes reported equal shipments.", ""])
+        else:
+            winner = records[0]
+            direction = "less" if winner["value"] < records[1]["value"] else "more"
+            lines.extend([f"**{winner['company']}** ({winner['operation']}) shipped {direction} "
+                          f"at **{display_value(winner)}**.", ""])
+
+    elif intent == "ranking":
 
         top_value = records[0]["value"]
 
@@ -161,18 +178,19 @@ def format_structured_answer(result, plan, docs):
     # Evidence table
     # --------------------------------------------------
 
+    label = "Product / operation" if mixed else "Operation"
     lines.extend([
-        "| Company | Operation | Period | "
+        f"| Company | {label} | Period | "
         "Period end | Basis | Value | Source |",
 
         "|---|---|---|---|---|---:|---|"
     ])
 
     for row in records:
-
+        scope = f"{row['product']} / {row['operation']}" if mixed else row["operation"]
         lines.append(
             f"| {row['company']} "
-            f"| {row['operation']} "
+            f"| {scope} "
             f"| {row['period']} "
             f"| {row['ending']} "
             f"| {row['basis']} "
@@ -325,6 +343,9 @@ def validate_execution_plan(plan):
     ):
         return False
 
+    if plan.get("targets"):
+        return valid_targets(plan)
+
     if len(plan["commodities"]) > 1:
         return False
 
@@ -423,7 +444,7 @@ def intelligent_route(query, metadata, docs):
 
             # Prevent an incomplete operation comparison
             # from being presented as complete.
-            if plan["operations"]:
+            if plan["operations"] and not plan.get("targets"):
 
                 requested = {
                     op.casefold()
@@ -450,6 +471,7 @@ def intelligent_route(query, metadata, docs):
             if (
                 plan["intent"] == "ranking"
                 and not plan["operations"]
+                and not plan.get("targets")
                 and any(
                     row["operation"] != "Group"
                     for row in result["records"]

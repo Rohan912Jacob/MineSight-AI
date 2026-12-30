@@ -35,7 +35,7 @@ def period_issue(claim, evidence, question):
     statement = re.sub(r"[*_]", "", claim)
     if re.search(r"\b(?:growth|guidance|difference|change|increase|decrease)\b", question, re.I):
         return None
-    quarter = re.search(r"\b(?:q4|fourth quarter|last quarter)\b", question, re.I)
+    quarter = re.search(r"\b(?:q4|fourth quarter|last quarter|final quarter|december quarter|final three months)\b", question, re.I)
     annual = re.search(r"\b(?:2025|fy25|fy2025)\b", question, re.I)
     if not annual or re.search(r"\b(?:q[1-3]|monthly|half|quarterly|fy24|2024|2026|fy26)\b", question, re.I):
         return None
@@ -78,11 +78,26 @@ def claim_issue(answer, hits, question):
             sources = [hits[n-1] for n in refs]
             named = [name for name, pattern in _COMPANIES.items()
                      if re.search(r"\b(?:" + pattern + r")\b", body, re.I)]
+            attributed = {s.get("company") for s in sources}
+            if len(named) > 1 and not set(named) <= attributed:
+                return "Provide a cited report for each company in the comparison"
             if len(named) == 1:
                 sources = [s for s in sources if not s.get("company") or s["company"] == named[0]]
                 if not sources:
                     return "Cite the report for the company named in each claim"
             evidence = " ".join(s["text"] for s in sources)
+            # A number in the wrong unit is not evidence for a generated claim.
+            # Conversions belong to the structured readers.
+            for amount, unit in re.findall(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*(kt|Mt)\b", body, re.I):
+                units = {u.lower() for n, u in re.findall(
+                    r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*(kt|Mt)\b", evidence, re.I)
+                    if numbers(n) == numbers(amount)}
+                if units and unit.lower() not in units:
+                    return "Keep each quantity in the unit stated in its cited passage"
+            if re.search(r"\b(?:sold|sale was completed|sale price was)\b", body, re.I):
+                if re.search(r"\b(?:assessment|repurpose)\b", evidence, re.I) and not re.search(
+                        r"\b(?:sold|sale completed|completed the sale)\b", evidence, re.I):
+                    return "An assessment to repurpose assets does not establish a completed sale"
             mismatch = period_issue(body, evidence, question)
             if mismatch:
                 return mismatch

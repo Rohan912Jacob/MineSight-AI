@@ -1,6 +1,7 @@
 """Bounded extractive answers and aggregation safeguards for MineSight 8.15E."""
 import re
 from time import perf_counter
+from src.report_evidence import extract
 
 OPERATIONS = ("Escondida", "Kennecott", "Oyu Tolgoi")
 COPPER_ASSETS = ("Escondida", "Pampa Norte", "Antamina", "Carajás", "Copper South Australia")
@@ -150,6 +151,10 @@ def grounded_response(query, docs, metadata, model, embeddings, names, retrieve,
     warning = aggregation_warning(query)
     if warning:
         return dict(direct(warning), engine="coverage_guard", route="unsupported")
+    if len(names) == 1:
+        match = extract(query, names[0], docs, metadata, direct)
+        if match is not None:
+            return match
     spec = evidence_spec(query,names)
     if not spec:
         return None
