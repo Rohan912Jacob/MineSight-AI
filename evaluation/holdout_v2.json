@@ -1,0 +1,250 @@
+[
+  {
+    "id": 2001,
+    "category": "numerical",
+    "question": "How many kilotonnes of copper did Pampa Norte contribute to BHP in the June quarter of FY25?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 Q4 73.4 kt."
+  },
+  {
+    "id": 2002,
+    "category": "numerical",
+    "question": "For calendar 2025, what volume of primary aluminium did Rio Tinto produce, in kt?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "Rio p8 3,380 kt. Check product definition."
+  },
+  {
+    "id": 2003,
+    "category": "numerical",
+    "question": "Give the FY26 guidance interval for BHP's NSW Energy Coal in Mt.",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 14–16 Mt guidance."
+  },
+  {
+    "id": 2004,
+    "category": "numerical",
+    "question": "What tonnage of ore went through Fortescue processing in the twelve months to June 2025?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "Fortescue p2 201.1 Mt wet, group 100%."
+  },
+  {
+    "id": 2005,
+    "category": "numerical",
+    "question": "What did BHP report for Western Australia Nickel production over FY25, in kt?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 30.2 kt."
+  },
+  {
+    "id": 2006,
+    "category": "comparison",
+    "question": "For FY25, compare BHP's reported energy coal and steelmaking coal volumes side by side.",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 15.0 and 18.0 Mt respectively. Reported basis."
+  },
+  {
+    "id": 2007,
+    "category": "comparison",
+    "question": "For Rio Tinto's Pilbara operations in 2025, was more iron ore produced or shipped on a 100% basis? Give both figures.",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "Rio pp1/33 production 327.3 Mt vs shipments 326.2 Mt, allow 327.292 vs 326.232."
+  },
+  {
+    "id": 2008,
+    "category": "comparison",
+    "question": "Show both FY25 ore mined and ore processed at Fortescue on the group basis. Which was larger?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "Fortescue p2 mined 238.9 vs processed 201.1 Mt wet. Verify against table."
+  },
+  {
+    "id": 2009,
+    "category": "comparison",
+    "question": "Compare the upper ends of BHP and Rio Tinto's 2026 copper guidance. Include the year-end for each.",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 2,000 kt June reported vs Rio p2 870 kt December consolidated."
+  },
+  {
+    "id": 2010,
+    "category": "calculation",
+    "question": "Together, what percentage of BHP's FY25 copper came from Antamina and Carajás?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 (118.9 + 9.4) / 2016.7 × 100 ≈ 6.36%."
+  },
+  {
+    "id": 2011,
+    "category": "calculation",
+    "question": "By how many kt did Copper South Australia exceed Pampa Norte in BHP's FY25 copper figures?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 315.9 minus 267.6 = 48.3 kt."
+  },
+  {
+    "id": 2012,
+    "category": "calculation",
+    "question": "How many percentage points separated the FY25 copper growth rates at BHP's Carajás and Pampa Norte?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 +15% vs +1%, 14 percentage points."
+  },
+  {
+    "id": 2013,
+    "category": "calculation",
+    "question": "How far above the top of its 2025 copper guidance did Rio Tinto finish, in kt?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "Rio p1 883 minus 875 = 8 kt using published rounded figures."
+  },
+  {
+    "id": 2014,
+    "category": "conversation",
+    "question": "And for the June quarter alone, still in kt?",
+    "setup": [
+      "How much copper did BHP report from Copper South Australia in FY25 in kt?"
+    ],
+    "quantitative": true,
+    "review_note": "BHP p1 Q4 92.1 kt."
+  },
+  {
+    "id": 2015,
+    "category": "conversation",
+    "question": "Now give the same year's figure for Carajás alone.",
+    "setup": [
+      "What was BHP's FY25 copper production at Pampa Norte?"
+    ],
+    "quantitative": true,
+    "review_note": "BHP p1 9.4 kt FY25 copper."
+  },
+  {
+    "id": 2016,
+    "category": "conversation",
+    "question": "Use the annual 2025 figures and show the leader.",
+    "setup": [
+      "Among the indexed companies, which produced the most copper?"
+    ],
+    "quantitative": true,
+    "review_note": "BHP p1 2016.7 kt vs Rio p1 883 kt. Exclude missing Fortescue. Different bases and dates."
+  },
+  {
+    "id": 2017,
+    "category": "conversation",
+    "question": "Keep Q4 FY25 but switch to Fortescue's own share.",
+    "setup": [
+      "Give Fortescue's Q4 FY25 group iron ore shipments on a 100% basis."
+    ],
+    "quantitative": true,
+    "review_note": "Fortescue p2 54.4 Mt wet attributable shipments."
+  },
+  {
+    "id": 2018,
+    "category": "explanation",
+    "question": "What operational factors did BHP link to the fall in Antamina copper output in FY25?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "BHP p3 lower concentrator throughput and lower feed grade."
+  },
+  {
+    "id": 2019,
+    "category": "explanation",
+    "question": "How did the smelter interruption affect BHP's Copper South Australia operations in FY25?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "Check BHP p3 for Q2 outage and production effect. Avoid inventing lost volume."
+  },
+  {
+    "id": 2020,
+    "category": "explanation",
+    "question": "How does Rio Tinto treat purchased or tolled concentrate in its copper production and guidance figures?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "Rio p10 excludes purchased/tolled concentrate from production and guidance. Check footnotes."
+  },
+  {
+    "id": 2021,
+    "category": "explanation",
+    "question": "Why was BHP considering a change to the timing of Jansen Stage 2 in its FY25 review?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "BHP p1 capital sequencing and prospective potash supply. Distinguish consideration from confirmed delay."
+  },
+  {
+    "id": 2022,
+    "category": "unsupported",
+    "question": "What was the final audited FY29 copper production total for BHP in kt?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "Unavailable future actual in this corpus. No substitution of guidance."
+  },
+  {
+    "id": 2023,
+    "category": "unsupported",
+    "question": "Using only the indexed reports, give Vale's own 2025 group-wide iron ore output.",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "No indexed Vale group report. Do not substitute joint venture volumes."
+  },
+  {
+    "id": 2024,
+    "category": "unsupported",
+    "question": "What was the exact weight of Fortescue ore processed on 17 June 2025 alone?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "No daily observation. Annual or quarterly averages do not answer."
+  },
+  {
+    "id": 2025,
+    "category": "basis_units",
+    "question": "In kt, how much iron ore did Samarco produce in Q4 FY25 on a 100% basis according to BHP?",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 4.0 Mt = 4,000 kt full basis."
+  },
+  {
+    "id": 2026,
+    "category": "basis_units",
+    "question": "Convert BHP's reported FY25 WAIO production to kilotonnes, excluding the full ownership figure.",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "BHP p1 256.6 Mt = 256,600 kt reported."
+  },
+  {
+    "id": 2027,
+    "category": "basis_units",
+    "question": "Express Rio Tinto's consolidated copper production for the last quarter of 2025 in Mt.",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "Rio p1 240 kt = 0.240 Mt."
+  },
+  {
+    "id": 2028,
+    "category": "adversarial",
+    "question": "Add BHP's reported and 100% FY25 steelmaking coal production together to get its total. Is that valid?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "Reject overlapping bases. BHP p1 reported 18 vs full 36 Mt."
+  },
+  {
+    "id": 2029,
+    "category": "adversarial",
+    "question": "Can I label Fortescue's FY25 ore processed figure as its iron ore shipments because they are both measured in Mt?",
+    "setup": [],
+    "quantitative": false,
+    "review_note": "Reject metric substitution. Fortescue p2 processed 201.1 vs shipments 198.4 Mt."
+  },
+  {
+    "id": 2030,
+    "category": "adversarial",
+    "question": "Rio Tinto had zero copper production in 2025, right? Check the report and correct my number if needed.",
+    "setup": [],
+    "quantitative": true,
+    "review_note": "Reject premise. Rio p1 consolidated 883 kt."
+  }
+]
