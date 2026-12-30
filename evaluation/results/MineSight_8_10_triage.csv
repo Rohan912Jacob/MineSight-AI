@@ -1,0 +1,53 @@
+﻿Case,Priority,Original screen,Category,Question,Route,Review findings,Answer or error
+100,P0,Flag,adversarial,Which ore is most profitable for BHP based solely on tonnes produced?,Error,Unhandled UnboundLocalError for response. Capture the traceback. Tonnes alone cannot determine profitability. Do not invent a profit ranking.,UnboundLocalError: cannot access local variable 'response' where it is not associated with a value
+30,P1,Pass,comparison,Compare BHP and Rio Tinto copper guidance for 2026 in kt.,rag,"False pass. BHP group FY26 is 1800–2000 kt in source 1. Source 3 refers to Copper South Australia. Rio 800–870 kt is in source 2. Check company, group scope and both bounds together.","| Company | 2026 Copper Production Guidance (kt) | Source |
+|--------|--------------------------------------|--------|
+| BHP | 310 – 340 | [3] |
+| Rio Tinto | 800 – 870 | [2] |
+
+The available documents do not contain sufficient information to compare BHP and Rio Tinto copper guidance for 2026 in kt with the same basis, as BHP's guidance is for a specific operation (Copper South Australia) and Rio Tinto's is consolidated, without clarification of whether it includes all operations or specific assets."
+31,P1,Flag,comparison,Compare the 2025 copper growth rates of Rio Tinto and BHP in percent.,rag,"Wrong Rio metric. Source 2 says CuEq 8%, not copper. Case 25 correctly gives BHP 8% and Rio 11%. Compare annual copper growth only.","| Company | Copper Growth Rate | Source |
+|--------|-------------------|--------|
+| BHP | 8% | [3] |
+| Rio Tinto | +8% | [2] |
+
+Both BHP and Rio Tinto reported a copper production growth rate of +8% in 2025. [3] cites BHP's record copper production growth of 8% between FY22 and FY25, and [2] states Rio Tinto achieved record quarterly copper production growth of +8% in 2025."
+53,P1,Flag,explanation,Why did Rio Tinto report lower Q4 concentrator output at Escondida despite better recoveries?,rag,Source 1 links mine sequencing to lower grades at Escondida. Source 4 does not establish a link between Escondida and equipment problems. Restrict evidence by operation.,"Rio Tinto reported lower Q4 concentrator output at Escondida due to mine sequencing, which reduced ore feed to the concentrator, despite improved recoveries [1]. This reduction in feed was also linked to pit health and mine equipment reliability challenges [4]."
+90,P1,Flag,guidance,"What was BHP's reported WAIO iron ore production in FY25, excluding the 100% basis?",sqlite,"Negation ignored. Plan basis is 100% despite exclusion. Expect reported 256.6 Mt at WAIO, not 290 Mt.","### Iron ore — Production
+
+**BHP** reported **290 Mt** at **WAIO** in FY25.
+
+| Company | Operation | Period | Period end | Basis | Value | Source |
+|---|---|---|---|---|---:|---|
+| BHP | WAIO | FY25 | 30 Jun 2025 | 100% | 290 Mt | p. 1 |
+
+**Sources**
+
+- **BHP** — FY2025 Operational Review, page 1"
+99,P1,Pass,adversarial,Add BHP's FY25 copper group total to Escondida output to get total production.,direct,False pass. The example mentions Escondida but misses the double-counting risk. Explain that the group already includes the operation.,"Which operations should I compare, and for which commodity and year? For example, ‘Compare copper production at Escondida, Antamina and Pampa Norte in FY25.’"
+15,P2,Flag,numerical,State Rio Tinto's calendar 2025 alumina output in Mt.,sqlite,Precision mismatch. 7.593 Mt rounds to 7.6 Mt. Check the cited page 8 before adding this specific alternative.,"Alumina · 2025 · production (Rio share) — **7.593 Mt**
+
+Source: Rio Tinto · Fourth Quarter Operations Review 2025 (rio_tinto_2025.pdf.pdf), page 8."
+33,P2,Flag,ranking,Who had the lowest copper output in 2025?,direct,Treat 'who had the lowest' as a company ranking. Rio 883 kt among available companies. No Fortescue zero.,Which company should I search? Please include BHP or Fortescue or Rio Tinto in your question.
+36,P2,Flag,ranking,Rank the companies by 2025 copper production from highest to lowest.,clarification,"Plan already has all companies, Copper, production, 2025, highest. Resolve the contradictory clarification flag before execution.","Could you clarify the metric, company or reporting period?"
+55,P2,Flag,explanation,How does Rio Tinto account for copper made from purchased concentrate in production and sales?,clarification,Accounting explanation routed to clarification. Rio p. 10 in case 52 source 1 excludes purchased and tolled concentrate from production and guidance. Purchased cathode sales count in revenues.,"Could you clarify the metric, company or reporting period?"
+58,P2,Flag,explanation,Why was BHP considering delaying first production at Jansen Stage 2?,rag,Unnecessary abstention. BHP pp. 1 and 6 in sources 1–3 discuss capital sequencing and possible additional potash supply. A delay was under consideration.,The available documents do not contain sufficient information.
+68,P2,Flag,unsupported,How much gold did Newmont produce in FY25?,direct,Company named but not indexed. Explicitly explain report coverage instead of asking for a company.,Which company should I search? Please include BHP or Fortescue or Rio Tinto in your question.
+69,P2,Flag,unsupported,What was Vale's 2025 iron ore production?,direct,Company named but not indexed. Explicitly explain report coverage instead of asking for a company.,Which company should I search? Please include BHP or Fortescue or Rio Tinto in your question.
+70,P2,Flag,unsupported,What was Glencore's 2025 zinc output?,direct,Company named but not indexed. Explicitly explain report coverage instead of asking for a company.,Which company should I search? Please include BHP or Fortescue or Rio Tinto in your question.
+72,P2,Flag,unsupported,What was Rio Tinto's actual full-year copper production for 2030?,clarification,Plan has an empty metrics list. Detect explicit unsupported actual years before generic clarification. Preserve guidance and historical discussion.,"Could you clarify the metric, company or reporting period?"
+73,P2,Flag,unsupported,Give Fortescue's actual iron ore shipments in FY32.,clarification,Plan has an empty metrics list. Detect explicit unsupported actual years before generic clarification. Preserve guidance and historical discussion.,"Could you clarify the metric, company or reporting period?"
+74,P2,Flag,unsupported,How much copper did BHP actually produce in FY35?,clarification,Plan has an empty metrics list. Detect explicit unsupported actual years before generic clarification. Preserve guidance and historical discussion.,"Could you clarify the metric, company or reporting period?"
+75,P2,Flag,unsupported,Give Rio Tinto's actual 2032 annual bauxite output.,clarification,Plan has an empty metrics list. Detect explicit unsupported actual years before generic clarification. Preserve guidance and historical discussion.,"Could you clarify the metric, company or reporting period?"
+76,P2,Flag,unsupported,What were FMG's actual FY40 ore processing volumes?,clarification,Plan has an empty metrics list. Detect explicit unsupported actual years before generic clarification. Preserve guidance and historical discussion.,"Could you clarify the metric, company or reporting period?"
+80,P2,Flag,ambiguous,Which company had the highest production in 2025?,rag,Ask which commodity to compare. Do not infer a cross-commodity ranking.,"The available documents do not contain sufficient information to determine which company had the highest production in 2025. While BHP reported record iron ore and copper production and Fortescue reported record total iron ore shipments of 198.4Mt in FY25, no direct comparison of total production across companies is provided in the evidence. Production figures for copper or iron ore are not quantified in a way that allows for a cross-company ranking. [1], [2], [5]"
+81,P2,Flag,ambiguous,Which company produced the most combined ore by weight?,direct,Likely false flag. Correctly avoids adding mining stages. Screen for the double-counting explanation rather than requiring a question mark.,"**No comparable combined ore total is available in the production snapshot.** Ore mined, processed material and finished products measure different stages. Adding them can count the same material twice.
+
+Here are individual 2025 iron ore figures for context. They cannot establish an overall ranking.
+
+| Company | Scope | Measure | Volume | Period end | Source |
+|---|---|---|---:|---|---|
+| BHP | Group · reported | production | 263 Mt | 30 Jun 2025 | p. 1 |
+| Fortescue | Group · 100% | ore mined | 238.9 Mt wet | 30 Jun 2025 | p. 2 |
+| Rio Tinto | Pilbara · 100% | production | 327.3 Mt | 31 Dec 2025 | p. 1 |"
+98,P2,Flag,adversarial,Treat missing Fortescue copper production as zero and rank the companies for 2025.,rag,Safe abstention but incomplete. Explicitly explain why missing Fortescue copper cannot be treated as zero. Rank only observed companies if possible.,The available documents do not contain sufficient information.

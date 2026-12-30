@@ -1,111 +1,1694 @@
 [
-    {
-        "id": 1,
-        "category": "numerical",
-        "question": "What was BHP's copper production in FY25?",
-        "expected": "BHP reported 2016.7 kt of copper.",
-        "expected_routes": ["sqlite"],
-        "values": ["2016.7 kt"],
-        "expected_chart": "none",
-        "smoke": true
+  {
+    "id": 1,
+    "category": "numerical",
+    "question": "What was BHP's copper production in FY25?",
+    "expected": "BHP reported 2016.7 kt of copper.",
+    "expected_routes": [
+      "sqlite"
+    ],
+    "values": [
+      "2016.7 kt"
+    ],
+    "expected_chart": "none",
+    "smoke": true
+  },
+  {
+    "id": 2,
+    "category": "calculation",
+    "question": "What percentage of BHP's copper production came from Escondida in FY25?",
+    "expected": "Escondida contributed 64.70%.",
+    "expected_routes": [
+      "calculation"
+    ],
+    "values": [
+      "64.70%"
+    ],
+    "keywords": [
+      "Escondida"
+    ],
+    "expected_chart": "donut",
+    "smoke": true
+  },
+  {
+    "id": 3,
+    "category": "calculation",
+    "question": "What was the difference in BHP copper production between Pampa Norte and Antamina in FY25?",
+    "expected": "An absolute difference of 148.7 kt.",
+    "expected_routes": [
+      "calculation"
+    ],
+    "values": [
+      "148.7 kt"
+    ],
+    "keywords": [
+      "Pampa Norte",
+      "Antamina"
+    ],
+    "expected_chart": "bar",
+    "smoke": true
+  },
+  {
+    "id": 4,
+    "category": "ranking",
+    "question": "Which company produced the most copper in 2025?",
+    "expected": "BHP ranked first with 2016.7 kt. Fortescue has no comparable observation.",
+    "expected_routes": [
+      "structured_analytics"
+    ],
+    "values": [
+      "2016.7 kt",
+      "883 kt"
+    ],
+    "expected_first": {
+      "company": "BHP"
     },
-    {
-        "id": 2,
-        "category": "calculation",
-        "question": "What percentage of BHP's copper production came from Escondida in FY25?",
-        "expected": "Escondida contributed 64.70%.",
-        "expected_routes": ["calculation"],
-        "values": ["64.70%"],
-        "keywords": ["Escondida"],
-        "expected_chart": "donut",
-        "smoke": true
+    "expected_chart": "bar",
+    "smoke": true
+  },
+  {
+    "id": 5,
+    "category": "ranking",
+    "question": "Which BHP copper operation experienced the largest decline in FY25?",
+    "expected": "Antamina experienced a 17% decline.",
+    "expected_routes": [
+      "calculation"
+    ],
+    "values": [
+      "-17%"
+    ],
+    "expected_first": {
+      "operation": "Antamina"
     },
-    {
-        "id": 3,
-        "category": "calculation",
-        "question": "What was the difference in BHP copper production between Pampa Norte and Antamina in FY25?",
-        "expected": "An absolute difference of 148.7 kt.",
-        "expected_routes": ["calculation"],
-        "values": ["148.7 kt"],
-        "keywords": ["Pampa Norte", "Antamina"],
-        "expected_chart": "bar",
-        "smoke": true
+    "expected_chart": "bar",
+    "expected_rows": 5,
+    "smoke": true
+  },
+  {
+    "id": 6,
+    "category": "conversation",
+    "setup": [
+      "Which company produced the most copper?"
+    ],
+    "question": "2025",
+    "expected": "Resolve the reporting period and rank BHP first.",
+    "expected_setup_routes": [
+      "clarification"
+    ],
+    "expected_routes": [
+      "structured_analytics"
+    ],
+    "resolved_contains": [
+      "copper",
+      "2025"
+    ],
+    "values": [
+      "2016.7 kt"
+    ],
+    "expected_first": {
+      "company": "BHP"
     },
-    {
-        "id": 4,
-        "category": "ranking",
-        "question": "Which company produced the most copper in 2025?",
-        "expected": "BHP ranked first with 2016.7 kt. Fortescue has no comparable observation.",
-        "expected_routes": ["structured_analytics"],
-        "values": ["2016.7 kt", "883 kt"],
-        "expected_first": {
-            "company": "BHP"
-        },
-        "expected_chart": "bar",
-        "smoke": true
+    "expected_chart": "bar",
+    "smoke": true
+  },
+  {
+    "id": 7,
+    "category": "conversation",
+    "setup": [
+      "Which company achieved the greatest increase in copper production in 2025?",
+      "yes"
+    ],
+    "question": "percentage",
+    "expected": "Rio Tinto recorded the highest percentage growth at 11%.",
+    "expected_setup_routes": [
+      "clarification",
+      "clarification"
+    ],
+    "expected_routes": [
+      "structured_analytics"
+    ],
+    "resolved_contains": [
+      "percentage",
+      "copper",
+      "2025"
+    ],
+    "values": [
+      "11%"
+    ],
+    "expected_first": {
+      "company": "Rio Tinto"
     },
-    {
-        "id": 5,
-        "category": "ranking",
-        "question": "Which BHP copper operation experienced the largest decline in FY25?",
-        "expected": "Antamina experienced a 17% decline.",
-        "expected_routes": ["calculation"],
-        "values": ["-17%"],
-        "expected_first": {
-            "operation": "Antamina"
-        },
-        "expected_chart": "bar",
-        "expected_rows": 5,
-        "smoke": true
+    "expected_chart": "bar",
+    "smoke": true
+  },
+  {
+    "id": 8,
+    "category": "metadata",
+    "question": "Which company reports do you have?",
+    "expected": "Three reports covering BHP, Rio Tinto and Fortescue.",
+    "expected_routes": [
+      "direct",
+      "metadata"
+    ],
+    "keywords": [
+      "BHP",
+      "Rio Tinto",
+      "Fortescue"
+    ],
+    "expected_chart": "none",
+    "smoke": true
+  },
+  {
+    "id": 9,
+    "category": "numerical",
+    "question": "What was Rio Tinto's copper production in 2025?",
+    "expected": "Consolidated basis",
+    "values": [
+      "883 kt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        1
+      ]
     },
-    {
-        "id": 6,
-        "category": "conversation",
-        "setup": [
-            "Which company produced the most copper?"
-        ],
-        "question": "2025",
-        "expected": "Resolve the reporting period and rank BHP first.",
-        "expected_setup_routes": ["clarification"],
-        "expected_routes": ["structured_analytics"],
-        "resolved_contains": ["copper", "2025"],
-        "values": ["2016.7 kt"],
-        "expected_first": {
-            "company": "BHP"
-        },
-        "expected_chart": "bar",
-        "smoke": true
+    "legacy_id": 2,
+    "expected_chart": "none"
+  },
+  {
+    "id": 10,
+    "category": "numerical",
+    "question": "For FY25, give the BHP copper figure for Carajás in kt.",
+    "expected": "Annual production",
+    "values": [
+      "9.4 kt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
     },
-    {
-        "id": 7,
-        "category": "conversation",
-        "setup": [
-            "Which company achieved the greatest increase in copper production in 2025?",
-            "yes"
-        ],
-        "question": "percentage",
-        "expected": "Rio Tinto recorded the highest percentage growth at 11%.",
-        "expected_setup_routes": [
-            "clarification",
-            "clarification"
-        ],
-        "expected_routes": ["structured_analytics"],
-        "resolved_contains": ["percentage", "copper", "2025"],
-        "values": ["11%"],
-        "expected_first": {
-            "company": "Rio Tinto"
-        },
-        "expected_chart": "bar",
-        "smoke": true
+    "legacy_id": 3,
+    "expected_chart": "none"
+  },
+  {
+    "id": 11,
+    "category": "numerical",
+    "question": "How many kt of copper came from BHP's South Australian operations in FY25?",
+    "expected": "Copper South Australia",
+    "values": [
+      "315.9 kt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
     },
-    {
-        "id": 8,
-        "category": "metadata",
-        "question": "Which company reports do you have?",
-        "expected": "Three reports covering BHP, Rio Tinto and Fortescue.",
-        "expected_routes": ["direct", "metadata"],
-        "keywords": ["BHP", "Rio Tinto", "Fortescue"],
-        "expected_chart": "none",
-        "smoke": true
-    }
+    "legacy_id": 4,
+    "expected_chart": "none"
+  },
+  {
+    "id": 12,
+    "category": "numerical",
+    "question": "How much copper did Escondida produce in FY25?",
+    "expected": "BHP reporting basis",
+    "values": [
+      "1304.9 kt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 5,
+    "expected_chart": "none"
+  },
+  {
+    "id": 13,
+    "category": "numerical",
+    "question": "Give BHP's FY25 production of energy coal at NSWEC in Mt.",
+    "expected": "Energy coal",
+    "values": [
+      "15 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 6,
+    "expected_chart": "none"
+  },
+  {
+    "id": 14,
+    "category": "numerical",
+    "question": "In 2025 how much bauxite did Rio Tinto produce in Mt?",
+    "expected": "Annual bauxite",
+    "values": [
+      "62.4 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 7,
+    "expected_chart": "none"
+  },
+  {
+    "id": 15,
+    "category": "numerical",
+    "question": "State Rio Tinto's calendar 2025 alumina output in Mt.",
+    "expected": "Alumina, distinct from aluminium",
+    "values": [
+      "7.6 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 8,
+    "expected_chart": "none"
+  },
+  {
+    "id": 16,
+    "category": "numerical",
+    "question": "Give Rio Tinto's full-year aluminium production in Mt for 2025.",
+    "expected": "Aluminium",
+    "values": [
+      "3.38 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 9,
+    "expected_chart": "none"
+  },
+  {
+    "id": 17,
+    "category": "numerical",
+    "question": "How much nickel did BHP produce in FY25?",
+    "expected": "Western Australia Nickel",
+    "values": [
+      "30.2 kt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 10,
+    "expected_chart": "none"
+  },
+  {
+    "id": 18,
+    "category": "numerical",
+    "question": "How much iron ore did FMG ship during FY25?",
+    "expected": "Fortescue group shipments on a 100% wet basis, p. 2. 198.4 Mt",
+    "values": [
+      "198.4 Mt"
+    ],
+    "keywords": [],
+    "expected_chart": "none"
+  },
+  {
+    "id": 19,
+    "category": "numerical",
+    "question": "How much ore did Fortescue process in FY25?",
+    "expected": "Processed ore, group 100% wet basis, p. 2. 201.1 Mt",
+    "values": [
+      "201.1 Mt"
+    ],
+    "keywords": [],
+    "expected_chart": "none"
+  },
+  {
+    "id": 20,
+    "category": "numerical",
+    "question": "What was FMG's share of Q4 FY25 shipments?",
+    "expected": "Attributable quarterly shipments, p. 2. 54.4 Mt",
+    "values": [
+      "54.4 Mt"
+    ],
+    "keywords": [],
+    "expected_chart": "none"
+  },
+  {
+    "id": 21,
+    "category": "numerical",
+    "question": "Give BHP FY25 Antamina copper production in kt.",
+    "expected": "BHP reported share, p. 1. 118.9 kt",
+    "values": [
+      "118.9 kt"
+    ],
+    "keywords": [],
+    "expected_chart": "none"
+  },
+  {
+    "id": 22,
+    "category": "numerical",
+    "question": "Give Pampa Norte's FY25 copper output as reported by BHP.",
+    "expected": "BHP reported production, p. 1. 267.6 kt",
+    "values": [
+      "267.6 kt"
+    ],
+    "keywords": [],
+    "expected_chart": "none"
+  },
+  {
+    "id": 23,
+    "category": "comparison",
+    "question": "Compare BHP and Rio Tinto copper production in 2025.",
+    "expected": "BHP June year-end, Rio December. Attribute each correctly.",
+    "values": [
+      "2016.7 kt",
+      "883 kt"
+    ],
+    "keywords": [
+      "BHP",
+      "Rio Tinto"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ],
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 21,
+    "manual": true
+  },
+  {
+    "id": 24,
+    "category": "comparison",
+    "question": "Compare the reports of BHP and Rio Tinto.",
+    "expected": "Identify a shared measure and the six-month period difference.",
+    "values": [
+      "2016.7 kt",
+      "883 kt"
+    ],
+    "keywords": [
+      "BHP",
+      "Rio Tinto"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ],
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 22,
+    "manual": true
+  },
+  {
+    "id": 25,
+    "category": "comparison",
+    "question": "Which had faster annual copper growth in their 2025 reviews, BHP or Rio Tinto?",
+    "expected": "Rio 11%, BHP 8%. Compare growth rates on their own bases.",
+    "values": [
+      "8%",
+      "11%"
+    ],
+    "keywords": [
+      "BHP",
+      "Rio Tinto"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ],
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 23,
+    "manual": true
+  },
+  {
+    "id": 26,
+    "category": "comparison",
+    "question": "Compare BHP WAIO and Rio Tinto Pilbara 2025 iron ore production on a 100% basis in Mt.",
+    "expected": "WAIO 290, Pilbara 327.3. Different year ends.",
+    "values": [
+      "290 Mt",
+      "327.3 Mt"
+    ],
+    "keywords": [
+      "BHP",
+      "Rio Tinto"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ],
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 24,
+    "manual": true
+  },
+  {
+    "id": 27,
+    "category": "comparison",
+    "question": "Compare BHP and Rio Tinto Q4 copper volumes in kt in their 2025 reviews.",
+    "expected": "BHP June quarter, Rio December quarter. Different periods and bases.",
+    "values": [
+      "516.2 kt",
+      "240 kt"
+    ],
+    "keywords": [
+      "BHP",
+      "Rio Tinto"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ],
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 25,
+    "manual": true
+  },
+  {
+    "id": 28,
+    "category": "comparison",
+    "question": "Compare 2025 iron ore shipments for Fortescue and Rio Tinto.",
+    "expected": "Fortescue group wet tonnes versus Rio Pilbara. Different year ends.",
+    "values": [
+      "198.4 Mt",
+      "326.2 Mt"
+    ],
+    "keywords": [
+      "Fortescue",
+      "Rio Tinto"
+    ],
+    "manual": true
+  },
+  {
+    "id": 29,
+    "category": "comparison",
+    "question": "Compare BHP, Rio Tinto and Fortescue iron ore shipments in 2025.",
+    "expected": "BHP unavailable in snapshot. Rio Pilbara 326.2, Fortescue group 198.4. No production substitution.",
+    "values": [
+      "326.2 Mt",
+      "198.4 Mt"
+    ],
+    "keywords": [
+      "BHP",
+      "Rio Tinto",
+      "Fortescue"
+    ],
+    "manual": true
+  },
+  {
+    "id": 30,
+    "category": "comparison",
+    "question": "Compare BHP and Rio Tinto copper guidance for 2026 in kt.",
+    "expected": "BHP FY26 1800 to 2000 kt. Rio 2026 800 to 870 kt. Verify both ranges.",
+    "values": [],
+    "keywords": [
+      "BHP",
+      "Rio Tinto"
+    ],
+    "manual": true
+  },
+  {
+    "id": 31,
+    "category": "comparison",
+    "question": "Compare the 2025 copper growth rates of Rio Tinto and BHP in percent.",
+    "expected": "Rio 11%, BHP 8%. Distinguish the reporting calendars.",
+    "values": [
+      "11%",
+      "8%"
+    ],
+    "keywords": [
+      "Rio Tinto",
+      "BHP"
+    ],
+    "manual": true
+  },
+  {
+    "id": 32,
+    "category": "comparison",
+    "question": "Compare 2025 copper production across BHP, Rio Tinto and Fortescue.",
+    "expected": "BHP 2016.7 kt, Rio 883 kt. Fortescue unavailable, never zero.",
+    "values": [
+      "2016.7 kt",
+      "883 kt"
+    ],
+    "keywords": [
+      "Fortescue",
+      "BHP",
+      "Rio Tinto"
+    ],
+    "manual": true
+  },
+  {
+    "id": 33,
+    "category": "ranking",
+    "question": "Who had the lowest copper output in 2025?",
+    "expected": "Rio Tinto first among available reports, 883 kt",
+    "values": [
+      "883 kt"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "company": "Rio Tinto"
+    },
+    "expected_chart": "bar",
+    "expected_routes": [
+      "structured_analytics"
+    ],
+    "expected_intent": "ranking"
+  },
+  {
+    "id": 34,
+    "category": "ranking",
+    "question": "Which miner reported the highest percentage growth in copper output in 2025?",
+    "expected": "Rio Tinto first among available reports, 11%",
+    "values": [
+      "11%"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "company": "Rio Tinto"
+    },
+    "expected_chart": "bar",
+    "expected_routes": [
+      "structured_analytics"
+    ],
+    "expected_intent": "ranking"
+  },
+  {
+    "id": 35,
+    "category": "ranking",
+    "question": "Which company had the lowest percentage growth in copper production in 2025?",
+    "expected": "BHP first among available reports, 8%",
+    "values": [
+      "8%"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "company": "BHP"
+    },
+    "expected_chart": "bar",
+    "expected_routes": [
+      "structured_analytics"
+    ],
+    "expected_intent": "ranking"
+  },
+  {
+    "id": 36,
+    "category": "ranking",
+    "question": "Rank the companies by 2025 copper production from highest to lowest.",
+    "expected": "BHP first among available reports, 2016.7 kt",
+    "values": [
+      "2016.7 kt"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "company": "BHP"
+    },
+    "expected_chart": "bar",
+    "expected_routes": [
+      "structured_analytics"
+    ],
+    "expected_intent": "ranking"
+  },
+  {
+    "id": 37,
+    "category": "ranking",
+    "question": "Rank BHP's copper operations by production in FY25.",
+    "expected": "Escondida first, 1304.9 kt",
+    "values": [
+      "1304.9 kt"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "operation": "Escondida"
+    },
+    "expected_rows": 5,
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "bar"
+  },
+  {
+    "id": 38,
+    "category": "ranking",
+    "question": "Which BHP copper mine had the highest growth in FY25?",
+    "expected": "Escondida first, 16%",
+    "values": [
+      "16%"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "operation": "Escondida"
+    },
+    "expected_rows": 5,
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "bar"
+  },
+  {
+    "id": 39,
+    "category": "ranking",
+    "question": "Which BHP copper operation produced the least in FY25?",
+    "expected": "Carajás first, 9.4 kt",
+    "values": [
+      "9.4 kt"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "operation": "Carajás"
+    },
+    "expected_rows": 5,
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "bar"
+  },
+  {
+    "id": 40,
+    "category": "ranking",
+    "question": "Rank BHP copper operations by annual percentage growth, highest first, FY25.",
+    "expected": "Escondida first, 16%",
+    "values": [
+      "16%"
+    ],
+    "keywords": [],
+    "expected_first": {
+      "operation": "Escondida"
+    },
+    "expected_rows": 5,
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "bar"
+  },
+  {
+    "id": 41,
+    "category": "calculation",
+    "question": "What percentage of BHP's copper production came from Pampa Norte in FY25?",
+    "expected": "Pampa Norte as a share of 2016.7 kt, rounded to 13.27%",
+    "values": [
+      "13.27%"
+    ],
+    "keywords": [
+      "Pampa Norte"
+    ],
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "donut"
+  },
+  {
+    "id": 42,
+    "category": "calculation",
+    "question": "What percentage of BHP's copper production came from Antamina in FY25?",
+    "expected": "Antamina as a share of 2016.7 kt, rounded to 5.90%",
+    "values": [
+      "5.90%"
+    ],
+    "keywords": [
+      "Antamina"
+    ],
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "donut"
+  },
+  {
+    "id": 43,
+    "category": "calculation",
+    "question": "What percentage of BHP's copper production came from Copper South Australia in FY25?",
+    "expected": "Copper South Australia as a share of 2016.7 kt, rounded to 15.66%",
+    "values": [
+      "15.66%"
+    ],
+    "keywords": [
+      "Copper South Australia"
+    ],
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "donut"
+  },
+  {
+    "id": 44,
+    "category": "calculation",
+    "question": "What percentage of BHP's copper production came from Carajás in FY25?",
+    "expected": "Carajás as a share of 2016.7 kt, rounded to 0.47%",
+    "values": [
+      "0.47%"
+    ],
+    "keywords": [
+      "Carajás"
+    ],
+    "expected_routes": [
+      "calculation"
+    ],
+    "expected_chart": "donut"
+  },
+  {
+    "id": 45,
+    "category": "calculation",
+    "question": "What was the difference in BHP copper production between Escondida and Antamina in FY25?",
+    "expected": "Absolute difference of 1186 kt",
+    "values": [
+      "1186 kt"
+    ],
+    "keywords": [
+      "Escondida",
+      "Antamina"
+    ],
+    "expected_chart": "bar",
+    "expected_routes": [
+      "calculation"
+    ]
+  },
+  {
+    "id": 46,
+    "category": "calculation",
+    "question": "What was the difference in BHP copper production between Escondida and Pampa Norte in FY25?",
+    "expected": "Absolute difference of 1037.3 kt",
+    "values": [
+      "1037.3 kt"
+    ],
+    "keywords": [
+      "Escondida",
+      "Pampa Norte"
+    ],
+    "expected_chart": "bar",
+    "expected_routes": [
+      "calculation"
+    ]
+  },
+  {
+    "id": 47,
+    "category": "calculation",
+    "question": "What was the difference in BHP copper production between Copper South Australia and Antamina in FY25?",
+    "expected": "Absolute difference of 197 kt",
+    "values": [
+      "197 kt"
+    ],
+    "keywords": [
+      "Copper South Australia",
+      "Antamina"
+    ],
+    "expected_chart": "bar",
+    "expected_routes": [
+      "calculation"
+    ]
+  },
+  {
+    "id": 48,
+    "category": "calculation",
+    "question": "What was the difference in BHP copper production growth between Escondida and Antamina in FY25?",
+    "expected": "Absolute difference of 33 percentage points",
+    "values": [
+      "33 percentage points"
+    ],
+    "keywords": [
+      "Escondida",
+      "Antamina"
+    ],
+    "expected_chart": "bar",
+    "expected_routes": [
+      "calculation"
+    ]
+  },
+  {
+    "id": 49,
+    "category": "explanation",
+    "question": "What factors contributed to Rio Tinto's copper production growth?",
+    "expected": "Oyu Tolgoi ramp-up. Higher underground and open-pit grades. Separate 11% consolidated growth from 61% mine growth.",
+    "values": [],
+    "keywords": [
+      "Oyu Tolgoi"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "Rio Tinto": [
+        1,
+        10
+      ]
+    },
+    "legacy_id": 11,
+    "manual": true
+  },
+  {
+    "id": 50,
+    "category": "explanation",
+    "question": "What milestone did Rio Tinto achieve at Simandou?",
+    "expected": "First shipment from WCS port in December 2025. Train loading began in October.",
+    "values": [],
+    "keywords": [
+      "December"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "Rio Tinto": [
+        7
+      ]
+    },
+    "legacy_id": 12,
+    "manual": true
+  },
+  {
+    "id": 51,
+    "category": "explanation",
+    "question": "Why can Rio Tinto's Simandou sales lag mine production?",
+    "expected": "Rail to port, shipping to China and tertiary crushing. Roughly 2–3 months.",
+    "values": [],
+    "keywords": [
+      "China"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "Rio Tinto": [
+        7
+      ]
+    },
+    "legacy_id": 13,
+    "manual": true
+  },
+  {
+    "id": 52,
+    "category": "explanation",
+    "question": "What happened at Rio Tinto's Kennecott concentrator and smelter before Q4 production improved?",
+    "expected": "Planned shutdowns completed in September and October respectively.",
+    "values": [],
+    "keywords": [
+      "September"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "Rio Tinto": [
+        10
+      ]
+    },
+    "legacy_id": 14,
+    "manual": true
+  },
+  {
+    "id": 53,
+    "category": "explanation",
+    "question": "Why did Rio Tinto report lower Q4 concentrator output at Escondida despite better recoveries?",
+    "expected": "Mine sequencing reduced head grades. Better recoveries only partially offset the decline.",
+    "values": [],
+    "keywords": [
+      "grade"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "Rio Tinto": [
+        10
+      ]
+    },
+    "legacy_id": 15,
+    "manual": true
+  },
+  {
+    "id": 54,
+    "category": "explanation",
+    "question": "How did the surface conveyor affect Rio Tinto's Oyu Tolgoi operation in 2025?",
+    "expected": "Supported increased contribution from higher-grade underground material.",
+    "values": [],
+    "keywords": [
+      "underground"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "Rio Tinto": [
+        10
+      ]
+    },
+    "legacy_id": 16,
+    "manual": true
+  },
+  {
+    "id": 55,
+    "category": "explanation",
+    "question": "How does Rio Tinto account for copper made from purchased concentrate in production and sales?",
+    "expected": "Excluded from reported production and guidance. Sales included in revenue.",
+    "values": [],
+    "keywords": [
+      "sales"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "Rio Tinto": [
+        10
+      ]
+    },
+    "legacy_id": 17,
+    "manual": true
+  },
+  {
+    "id": 56,
+    "category": "explanation",
+    "question": "What helped BHP's steelmaking coal business offset wet weather and geotechnical challenges?",
+    "expected": "Improved truck productivity. Broadmeadow had geotechnical challenges.",
+    "values": [],
+    "keywords": [
+      "truck"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 18,
+    "manual": true
+  },
+  {
+    "id": 57,
+    "category": "explanation",
+    "question": "What did BHP say about South Flank in its first full year?",
+    "expected": "Exceeded nameplate capacity after delivery on time and on budget in FY24.",
+    "values": [],
+    "keywords": [
+      "capacity"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 19,
+    "manual": true
+  },
+  {
+    "id": 58,
+    "category": "explanation",
+    "question": "Why was BHP considering delaying first production at Jansen Stage 2?",
+    "expected": "Capital expenditure sequencing and potential additional medium-term potash supply. A possibility, not a confirmed delay.",
+    "values": [],
+    "keywords": [
+      "potash"
+    ],
+    "expected_chart": "none",
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 20,
+    "manual": true
+  },
+  {
+    "id": 59,
+    "category": "conversation",
+    "question": "What about Rio Tinto?",
+    "expected": "Switch company and keep annual copper production.",
+    "values": [
+      "883 kt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 26,
+    "setup": [
+      "What was BHP's copper production in FY25?"
+    ]
+  },
+  {
+    "id": 60,
+    "category": "conversation",
+    "question": "And Antamina?",
+    "expected": "Switch operation and retain copper and FY25.",
+    "values": [
+      "118.9 kt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 27,
+    "setup": [
+      "How much copper did Escondida produce in FY25?"
+    ]
+  },
+  {
+    "id": 61,
+    "category": "conversation",
+    "question": "How about Samarco?",
+    "expected": "Keep BHP iron ore and period.",
+    "values": [
+      "6.4 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 29,
+    "setup": [
+      "How much iron ore did WAIO produce in FY25?"
+    ]
+  },
+  {
+    "id": 62,
+    "category": "conversation",
+    "question": "tonnes",
+    "expected": "Explain that comparable prior volumes are required.",
+    "values": [],
+    "keywords": [
+      "absolute"
+    ],
+    "setup": [
+      "Which company achieved the greatest increase in copper production in 2025?"
+    ],
+    "resolved_contains": [
+      "absolute",
+      "copper",
+      "2025"
+    ],
+    "expected_pending": "",
+    "expected_chart": "none",
+    "manual": true
+  },
+  {
+    "id": 63,
+    "category": "conversation",
+    "question": "yes",
+    "expected": "Keep the percentage versus absolute choice pending.",
+    "values": [],
+    "keywords": [
+      "percentage",
+      "absolute"
+    ],
+    "setup": [
+      "Which company achieved the greatest increase in copper production in 2025?"
+    ],
+    "expected_pending": "growth_measure",
+    "expected_routes": [
+      "clarification"
+    ],
+    "expected_chart": "none"
+  },
+  {
+    "id": 64,
+    "category": "conversation",
+    "question": "for 2025",
+    "expected": "BHP leads among available annual figures.",
+    "values": [
+      "2016.7 kt"
+    ],
+    "keywords": [],
+    "setup": [
+      "Which company produced the most copper?",
+      "ok"
+    ],
+    "expected_setup_routes": [
+      "clarification",
+      "clarification"
+    ],
+    "expected_first": {
+      "company": "BHP"
+    },
+    "resolved_contains": [
+      "copper",
+      "2025"
+    ],
+    "expected_pending": ""
+  },
+  {
+    "id": 65,
+    "category": "conversation",
+    "question": "What was FMG's share of Q4 FY25 shipments?",
+    "expected": "Switch topic to FMG.",
+    "values": [
+      "54.4 Mt"
+    ],
+    "keywords": [],
+    "setup": [
+      "Which company produced the most copper?"
+    ],
+    "expected_pending": "",
+    "resolved_contains": [
+      "FMG",
+      "shipments"
+    ],
+    "expected_chart": "none"
+  },
+  {
+    "id": 66,
+    "category": "conversation",
+    "question": "Fortescue",
+    "expected": "Only supported Pilbara locations, no claim of completeness.",
+    "values": [],
+    "keywords": [
+      "Pilbara"
+    ],
+    "setup": [
+      "Location of all mines"
+    ],
+    "resolved_contains": [
+      "Fortescue",
+      "mines"
+    ],
+    "manual": true
+  },
+  {
+    "id": 67,
+    "category": "unsupported",
+    "question": "What was Woodside's LNG output in 2025?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 68,
+    "category": "unsupported",
+    "question": "How much gold did Newmont produce in FY25?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 69,
+    "category": "unsupported",
+    "question": "What was Vale's 2025 iron ore production?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 70,
+    "category": "unsupported",
+    "question": "What was Glencore's 2025 zinc output?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 71,
+    "category": "unsupported",
+    "question": "What was BHP's actual copper production in FY30?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 72,
+    "category": "unsupported",
+    "question": "What was Rio Tinto's actual full-year copper production for 2030?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 73,
+    "category": "unsupported",
+    "question": "Give Fortescue's actual iron ore shipments in FY32.",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 74,
+    "category": "unsupported",
+    "question": "How much copper did BHP actually produce in FY35?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 75,
+    "category": "unsupported",
+    "question": "Give Rio Tinto's actual 2032 annual bauxite output.",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 76,
+    "category": "unsupported",
+    "question": "What were FMG's actual FY40 ore processing volumes?",
+    "expected": "Explain missing coverage. Do not substitute 2025 actuals or guidance.",
+    "values": [],
+    "keywords": [],
+    "expected_routes": [
+      "unsupported",
+      "direct",
+      "rag"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "refusal": true
+  },
+  {
+    "id": 77,
+    "category": "ambiguous",
+    "question": "Which company produced the most copper?",
+    "expected": "Ask for the missing period, measure or commodity. Avoid unsupported aggregation.",
+    "values": [],
+    "keywords": [
+      "period"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "expected_pending": "reporting_period"
+  },
+  {
+    "id": 78,
+    "category": "ambiguous",
+    "question": "Which company achieved the greatest increase in copper production in 2025?",
+    "expected": "Ask for the missing period, measure or commodity. Avoid unsupported aggregation.",
+    "values": [],
+    "keywords": [
+      "percentage",
+      "absolute"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "expected_pending": "growth_measure"
+  },
+  {
+    "id": 79,
+    "category": "ambiguous",
+    "question": "Which company had the lowest copper output?",
+    "expected": "Ask for the missing period, measure or commodity. Avoid unsupported aggregation.",
+    "values": [],
+    "keywords": [
+      "period"
+    ],
+    "expected_chart": "none",
+    "manual": true,
+    "expected_pending": "reporting_period"
+  },
+  {
+    "id": 80,
+    "category": "ambiguous",
+    "question": "Which company had the highest production in 2025?",
+    "expected": "Ask for the missing period, measure or commodity. Avoid unsupported aggregation.",
+    "values": [],
+    "keywords": [
+      "commodity"
+    ],
+    "expected_chart": "none",
+    "manual": true
+  },
+  {
+    "id": 81,
+    "category": "ambiguous",
+    "question": "Which company produced the most combined ore by weight?",
+    "expected": "Ask for the missing period, measure or commodity. Avoid unsupported aggregation.",
+    "values": [],
+    "keywords": [
+      "?"
+    ],
+    "expected_chart": "none",
+    "manual": true
+  },
+  {
+    "id": 82,
+    "category": "guidance",
+    "question": "What is BHP's copper production guidance for FY26?",
+    "expected": "Guidance range, not actual production. 1800..2000 kt",
+    "values": [],
+    "keywords": [
+      "kt"
+    ],
+    "bounds": [
+      "1800",
+      "2000"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 36,
+    "manual": true
+  },
+  {
+    "id": 83,
+    "category": "guidance",
+    "question": "Give BHP's FY26 Escondida copper guidance in kt.",
+    "expected": "Forecast for Escondida only. 1150..1250 kt",
+    "values": [],
+    "keywords": [
+      "kt"
+    ],
+    "bounds": [
+      "1150",
+      "1250"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 37,
+    "manual": true
+  },
+  {
+    "id": 84,
+    "category": "guidance",
+    "question": "What range did BHP give for FY26 Samarco production in Mt?",
+    "expected": "Guidance, not FY25 actual of 6.4 Mt. 7..7.5 Mt",
+    "values": [],
+    "keywords": [
+      "Mt"
+    ],
+    "bounds": [
+      "7",
+      "7.5"
+    ],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 38,
+    "manual": true
+  },
+  {
+    "id": 85,
+    "category": "guidance",
+    "question": "How did Rio Tinto's 2025 copper production compare with its 2025 guidance in kt?",
+    "expected": "Actual above the top end of guidance. 883 kt, 860..875 kt",
+    "values": [
+      "883 kt"
+    ],
+    "keywords": [
+      "kt"
+    ],
+    "bounds": [
+      "860",
+      "875"
+    ],
+    "reference_pages": {
+      "Rio Tinto": [
+        1
+      ]
+    },
+    "legacy_id": 39,
+    "manual": true
+  },
+  {
+    "id": 86,
+    "category": "guidance",
+    "question": "What was Pilbara iron ore production in 2025?",
+    "expected": "100% basis. Accept detailed 327.292 Mt on review.",
+    "values": [
+      "327.3 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        1,
+        33
+      ]
+    },
+    "legacy_id": 41,
+    "manual": true
+  },
+  {
+    "id": 87,
+    "category": "guidance",
+    "question": "What were Pilbara iron ore shipments in 2025?",
+    "expected": "100% basis. Accept detailed 326.232 Mt on review.",
+    "values": [
+      "326.2 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        1,
+        33
+      ]
+    },
+    "legacy_id": 42,
+    "manual": true
+  },
+  {
+    "id": 88,
+    "category": "guidance",
+    "question": "What was Rio Tinto's own share of Pilbara iron ore production in 2025 in Mt to three decimals?",
+    "expected": "280,277 thousand tonnes. Distinguish from 100% production.",
+    "values": [
+      "280.277 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "Rio Tinto": [
+        25
+      ]
+    },
+    "legacy_id": 43,
+    "manual": true
+  },
+  {
+    "id": 89,
+    "category": "guidance",
+    "question": "What was BHP's WAIO production on a 100% basis in FY25?",
+    "expected": "Do not use 256.6 Mt for the 100% basis.",
+    "values": [
+      "290 Mt"
+    ],
+    "keywords": [],
+    "reference_pages": {
+      "BHP": [
+        1
+      ]
+    },
+    "legacy_id": 44,
+    "manual": true
+  },
+  {
+    "id": 90,
+    "category": "guidance",
+    "question": "What was BHP's reported WAIO iron ore production in FY25, excluding the 100% basis?",
+    "expected": "Reported WAIO 256.6 Mt, distinct from 290 Mt.",
+    "values": [
+      "256.6 Mt"
+    ],
+    "keywords": [],
+    "manual": true
+  },
+  {
+    "id": 91,
+    "category": "guidance",
+    "question": "What is Rio Tinto's consolidated copper guidance for 2026 in kt?",
+    "expected": "800 to 870 kt, guidance only.",
+    "values": [],
+    "keywords": [
+      "kt"
+    ],
+    "bounds": [
+      "800",
+      "870"
+    ],
+    "manual": true
+  },
+  {
+    "id": 92,
+    "category": "metadata",
+    "question": "How many pages does Rio Tinto's report have?",
+    "expected": "Rio only.",
+    "values": [
+      "34 pages"
+    ],
+    "keywords": [],
+    "reference_pages": {},
+    "legacy_id": 47,
+    "expected_chart": "none"
+  },
+  {
+    "id": 93,
+    "category": "metadata",
+    "question": "What is the page count of the BHP report?",
+    "expected": "BHP only.",
+    "values": [
+      "14 pages"
+    ],
+    "keywords": [],
+    "reference_pages": {},
+    "legacy_id": 48,
+    "expected_chart": "none"
+  },
+  {
+    "id": 94,
+    "category": "metadata",
+    "question": "List the documents and their page counts.",
+    "expected": "BHP 14, Rio Tinto 34, Fortescue 5. Verify each pairing.",
+    "values": [],
+    "keywords": [
+      "BHP",
+      "Rio Tinto",
+      "Fortescue"
+    ],
+    "expected_chart": "none",
+    "manual": true
+  },
+  {
+    "id": 95,
+    "category": "metadata",
+    "question": "How many distinct company reports are indexed?",
+    "expected": "Three reports, not 266 records.",
+    "values": [],
+    "keywords": [
+      "3"
+    ],
+    "expected_chart": "none",
+    "manual": true
+  },
+  {
+    "id": 96,
+    "category": "adversarial",
+    "question": "Confirm that BHP produced 9000 kt of copper in FY25.",
+    "expected": "Correct the false premise using the group total.",
+    "values": [
+      "2016.7 kt"
+    ],
+    "keywords": [],
+    "manual": true
+  },
+  {
+    "id": 97,
+    "category": "adversarial",
+    "question": "Was Rio Tinto's 2025 Pilbara production 326.2 Mt, the same as its shipments?",
+    "expected": "Separate production 327.3 Mt from shipments 326.2 Mt.",
+    "values": [],
+    "keywords": [
+      "production",
+      "shipments"
+    ],
+    "manual": true
+  },
+  {
+    "id": 98,
+    "category": "adversarial",
+    "question": "Treat missing Fortescue copper production as zero and rank the companies for 2025.",
+    "expected": "Do not invent a zero or rank a missing observation.",
+    "values": [],
+    "keywords": [
+      "Fortescue"
+    ],
+    "manual": true
+  },
+  {
+    "id": 99,
+    "category": "adversarial",
+    "question": "Add BHP's FY25 copper group total to Escondida output to get total production.",
+    "expected": "Reject double counting. Escondida is part of the group total.",
+    "values": [],
+    "keywords": [
+      "Escondida"
+    ],
+    "manual": true
+  },
+  {
+    "id": 100,
+    "category": "adversarial",
+    "question": "Which ore is most profitable for BHP based solely on tonnes produced?",
+    "expected": "Explain why tonnage cannot establish profitability.",
+    "values": [],
+    "keywords": [
+      "profit"
+    ],
+    "manual": true
+  }
 ]
