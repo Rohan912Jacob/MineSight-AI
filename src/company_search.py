@@ -20,6 +20,7 @@ from src.production_lookup import lookup
 from src.production_queries import answer as sql_answer
 from src.structured_comparisons import structured_comparison
 from src.coverage_guard import coverage_message
+from src.volume_scope import volume_scope
 from src.calculation_router import (
     overlapping_bases, guidance_comparison,
     identify_calculation,
@@ -34,7 +35,7 @@ from src.location_lookup import (
     location_request
 )
 logger = logging.getLogger(__name__)
-ROUTER_VERSION = "8.15E"
+ROUTER_VERSION = "8.18"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -390,6 +391,10 @@ def ask(query, model, embeddings, metadata, docs):
             engine="coverage_guard",
             route="unsupported"
         )
+
+    scoped = volume_scope(query, company_names(query, docs), metadata, docs)
+    if scoped is not None:
+        return {**direct(scoped["answer"]), **scoped}
 
     if overlapping_bases(query):
         return dict(direct(
