@@ -11,7 +11,7 @@ class Execution(unittest.TestCase):
     def test_bridge(self):
         parsed = request(target(B, requested_unit="kt"), target(A), action="comparison")
         fake = Mock(return_value={"answer": json.dumps(parsed), "input_tokens": 10})
-        result = run_question("Compare both sites", C, generate=fake)
+        result = run_question("Compare both sites in Q2 FY27", C, generate=fake)
         fake.assert_called_once()
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["usage"]["input_tokens"], 10)

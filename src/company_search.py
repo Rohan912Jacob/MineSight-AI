@@ -37,7 +37,7 @@ from src.location_lookup import (
     location_request
 )
 logger = logging.getLogger(__name__)
-ROUTER_VERSION = "9.7"
+ROUTER_VERSION = "10.7"
 BHP = "bhp_2025.pdf"
 RIO = "Rio Tinto"
 
@@ -392,6 +392,12 @@ def ask(query, model, embeddings, metadata, docs):
         return dict(question=original_query, answer=answer, sources=[], finish_reason="metadata_lookup",
                     retrieval_time=elapsed, total_time=elapsed, generation_time=0,
                     input_tokens=0, output_tokens=0, tokens_per_second=0)
+
+    if query.lstrip().startswith("/"):
+        from src.catalogue_pipeline import command
+        result = command(query, metadata, docs, company_names)
+        if result is not None:
+            return result
 
     # Only exact guidance bounds and verified prior-year table columns.
     contextual = contextual_lookup(query, company_names(query, docs), metadata, docs, load_facts)
