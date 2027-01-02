@@ -1,0 +1,151 @@
+/* Streamlit's native inputs keep their keyboard, upload and mobile behaviour. */
+:root{--ms-accent:#ffac5a;--ms-line:color-mix(in srgb,currentColor 14%,transparent);--ms-quiet:color-mix(in srgb,currentColor 68%,transparent)}
+.stApp{font-family:"Source Sans Pro","Source Sans 3",system-ui,sans-serif}
+[data-testid="stMainBlockContainer"]{max-width:1310px;padding:3.3rem clamp(1.7rem,5vw,5.5rem) 3rem}
+[data-testid="stHeader"]{background:transparent;height:2.85rem}
+[data-testid="stSidebar"]{background:#101923;color:#e8edf5;border-right:1px solid #29333f}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"]{padding:0 1.25rem 2rem}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:.45rem}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p{color:#adbdcb}
+[data-testid="stSidebar"] button{color:#d8e0ec}
+[data-testid="stSidebar"] details{background:#15202c;border:1px solid #293844;border-radius:12px;color:#dfe8f1}
+[data-testid="stSidebar"] hr{border-color:#293543;margin:1rem 0}
+.ms-brand{display:flex;align-items:center;gap:.68rem;margin:-.25rem 0 1.6rem;font-size:1.45rem;letter-spacing:-.8px;font-weight:730;color:#f6f7fa}
+.ms-brand b{color:#ffad5c;font-weight:620}
+.ms-side-label,.ms-kicker{font-weight:680;font-size:.7rem;letter-spacing:1.7px;text-transform:uppercase}
+.ms-side-label{color:#93a5b8;margin:0 0 .5rem .68rem}
+.ms-kicker{color:#e18837;display:flex;align-items:center;gap:10px;margin:0}
+.ms-kicker:before{content:'';width:26px;height:2px;background:currentColor}
+.st-key-ms_nav button,.st-key-ms_tools button{box-shadow:none;background:transparent;border:1px solid transparent;min-height:45px;border-radius:11px;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:.5rem .78rem}
+.st-key-ms_nav button:before,.st-key-ms_tools button:before{content:'';display:block;width:20px;height:20px;flex:none;background-repeat:no-repeat;background-position:center}
+.st-key-ms_nav button p{font-size:15px;line-height:1.22;text-align:left;font-weight:520}
+.st-key-ms_nav button:hover{background:#1b2837;border-color:#2a3949}
+.st-key-ms_nav button[kind="primary"],.st-key-ms_nav button[data-testid="stBaseButton-primary"]{background:#372a22;color:#ffb775;border-color:#62412a}
+.st-key-ms_nav button[kind="primary"] p{color:#ffbc7a;font-weight:650}
+.ms-stats{margin:.15rem 0 .65rem;display:grid;grid-template-columns:1fr 1fr;border-radius:12px;border:1px solid #2a3846;padding:.85rem 0;background:#141f2c}
+.ms-stats>div{padding:0 1rem;color:#a4b4c6;font-size:.81rem}
+.ms-stats>div+div{border-left:1px solid #304152}
+.ms-stats b{display:block;color:#f5f8fb;font-size:1.35rem;line-height:1.25;font-weight:620;font-variant-numeric:tabular-nums}
+.ms-source{display:flex;align-items:center;gap:.65rem;padding:.6rem .4rem}
+.ms-source>i{background:#233244;border:1px solid #334457;border-radius:9px;height:34px;min-width:34px;display:grid;place-items:center;font-size:.71rem;font-style:normal;font-weight:700;color:#efb682}
+.ms-source:nth-child(2n)>i{color:#7ee1d8}
+.ms-source:nth-child(3n)>i{color:#b8b1ff}
+.ms-source div{min-width:0;font-weight:590;line-height:1.35;color:#e2e8f1;font-size:.91rem}
+.ms-source small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;color:#9cadbe;font-size:.76rem;font-weight:400}
+.ms-local{display:flex;align-items:center;gap:9px;color:#afc3d4;font-size:.82rem;margin:1.1rem .5rem .6rem}
+.ms-local i{background:#6fd5b3;width:7px;height:7px;border-radius:9px;box-shadow:0 0 0 4px #59bc9c17}
+.ms-top{display:flex;align-items:center;gap:10px;font-size:.96rem;font-weight:610;letter-spacing:-.2px;min-height:42px}
+.ms-top span{opacity:.57;font-weight:450}
+.st-key-ms_tools [data-testid="stHorizontalBlock"]{gap:8px;align-items:center}
+.st-key-ms_tools button{border-color:var(--ms-line);min-height:39px;gap:7px;justify-content:center;font-weight:560;padding:.4rem .84rem}
+.st-key-ms_tools button p{font-size:14px}
+.st-key-ms_tools button:hover{border-color:#f5a04b;color:#ee9e4f}
+.ms-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background-color:#15202b;background-size:cover;background-position:center right;border:1px solid #ffffff1c;min-height:clamp(205px,17vw,267px);display:flex;flex-direction:column;justify-content:center;padding:2.25rem clamp(1.7rem,3vw,3.1rem);color:white}
+.ms-hero .ms-kicker{color:#ffc082}
+.ms-title{font-weight:730;font-size:clamp(2.3rem,3.7vw,3.9rem);letter-spacing:-.052em;line-height:1.04;margin:1rem 0 .85rem;color:#f6f8fb}
+.ms-title span{color:#f7a24b}
+.ms-hero p{color:#c4d2df;font-size:clamp(1rem,1.2vw,1.14rem);max-width:min(51%,405px);line-height:1.45;margin:0}
+.ms-section-title{font-size:1.13rem;font-weight:650;margin:.7rem 0 0;letter-spacing:-.35px}
+.st-key-ms_grid [data-testid="stHorizontalBlock"]{gap:14px}
+.st-key-ms_grid button{position:relative;display:flex;justify-content:flex-start;align-items:flex-start;gap:1rem;min-height:122px;height:100%;border-radius:16px;background:color-mix(in srgb,currentColor 3%,transparent);border:1px solid var(--ms-line);padding:1.27rem 2.2rem 1.27rem 1.23rem;transition:border-color .17s,background .17s,transform .17s}
+.st-key-ms_grid button:before{content:'';flex:none;width:41px;height:41px;border-radius:12px;background-repeat:no-repeat;background-position:center}
+.st-key-ms_grid button:after{content:'';position:absolute;right:15px;top:18px;width:18px;height:18px;background-repeat:no-repeat}
+.st-key-ms_grid button p{font-size:.94rem;text-align:left;line-height:1.38;opacity:.85;font-weight:410}
+.st-key-ms_grid button strong{font-weight:655;font-size:1.04rem;letter-spacing:-.25px;display:inline-block;margin:0 0 .42rem;opacity:1}
+.st-key-ms_grid button:hover{background:#f8a04b0a;color:inherit;transform:translateY(-2px);border-color:#e5984b}
+.st-key-ms_grid button:focus-visible,.st-key-ms_nav button:focus-visible{outline:2px solid #f7aa59;outline-offset:2px}
+[data-testid="stBottomBlockContainer"]{max-width:1310px;padding:1rem clamp(1.7rem,5vw,5.5rem) 1.65rem}
+[data-testid="stChatInput"]{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:20px;box-shadow:0 5px 22px #0001;padding:.58rem .8rem}
+[data-testid="stChatInput"]:focus-within{border-color:#f6a04a;box-shadow:0 0 0 3px #f6a04a18}
+[data-testid="stChatInput"] textarea{font-size:1rem}
+[data-testid="stChatInputSubmitButton"]{background:#ffae60!important;color:#15202a!important;border-radius:12px!important}
+[data-testid="stChatInputSubmitButton"]:disabled{opacity:.6}
+[data-testid="stChatMessage"]{border-radius:16px;padding:1.3rem 1.1rem;gap:1rem}
+[data-testid="stChatMessage"] table{font-variant-numeric:tabular-nums}
+[data-testid="stChatMessage"] th{font-size:.84rem}
+[data-testid="stMetric"] [data-testid="stMetricValue"]{font-weight:640;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+[data-testid="stMain"] h1,[data-testid="stMain"] h2,[data-testid="stMain"] h3{letter-spacing:-.038em;line-height:1.2}
+[data-testid="stMain"] h1,[data-testid="stMain"] h2{font-size:clamp(1.65rem,2.3vw,2.35rem)}
+[data-testid="stMain"] [data-testid="stForm"],[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"]{border-radius:16px}
+[data-testid="stFileUploaderDropzone"]{border:1px dashed #8295ac88;border-radius:15px}
+[data-testid="stPlotlyChart"]{overflow:hidden;border-radius:15px}
+.st-key-ms_quick button{justify-content:flex-start;text-align:left;border-radius:12px;padding:.7rem 1rem}
+@media(max-width:1120px){
+.ms-hero{background-size:auto 100%;background-position:70% center}
+.ms-hero p{max-width:60%}
+.st-key-ms_grid button{padding:1rem 1.65rem 1rem 1rem;gap:.65rem;min-height:148px}
+.st-key-ms_grid button:after{right:7px;top:14px}
+}
+@media(max-width:760px){
+[data-testid="stMainBlockContainer"]{padding:3rem 1.05rem 2rem}
+[data-testid="stBottomBlockContainer"]{padding:.65rem 1rem 1.25rem}
+.ms-top span{display:none}
+.ms-hero{padding:1.35rem 1.35rem 6rem;background-size:auto 88%;background-position:78% bottom;border-radius:17px}
+.ms-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(#15202b 6%,#15202bcc 40%,transparent 77%);z-index:-1}
+.ms-title{font-size:2.2rem;margin:.75rem 0}
+.ms-hero p{font-size:.95rem;max-width:96%}
+.st-key-ms_grid button{min-height:0;padding:1rem 1.7rem 1rem .95rem}
+.st-key-ms_grid button p{font-size:.91rem}
+.st-key-ms_grid button strong{font-size:1rem;margin-bottom:.17rem}
+.st-key-ms_tools [data-testid="stHorizontalBlock"]{flex-wrap:nowrap;gap:6px}
+.st-key-ms_tools [data-testid="stColumn"]{min-width:0!important;width:auto!important;flex:1 1 0!important}
+.st-key-ms_tools button{padding:.4rem .35rem}
+.st-key-ms_tools button p{font-size:.82rem}
+.st-key-ms_tools button:before{display:none}
+[data-testid="stChatMessage"]{gap:.55rem;padding:1rem .5rem}
+}
+@media(prefers-reduced-motion:reduce){.st-key-ms_grid button{transition:none;transform:none}}
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]{padding-inline:0}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"]{width:100%;box-sizing:border-box}
+.ms-brand:before{content:"";display:block;width:39px;height:39px}
+.st-key-ms_nav button>div,.st-key-ms_nav button span,.st-key-ms_grid button>div,.st-key-ms_grid button span,.st-key-ms_quick button>div,.st-key-ms_quick button span{justify-content:flex-start;text-align:left}
+.st-key-ms_grid button [data-testid="stMarkdownContainer"],.st-key-ms_grid button p,.st-key-ms_quick button [data-testid="stMarkdownContainer"]{white-space:normal;overflow:visible;text-align:left;text-overflow:clip}
+.st-key-ms_grid button p{display:block}
+.st-key-ms_tools button>div{flex:none;width:auto}
+[data-testid="stChatInput"]>div:first-child{background:transparent;border:none;box-shadow:none}
+[data-testid="stChatInput"]>div:first-child>div{background:transparent;border:none;box-shadow:none}
+[data-testid="stChatInput"] textarea{background:transparent}
+@media(min-width:761px) and (max-height:820px){
+[data-testid="stMainBlockContainer"]{padding-top:2.7rem}
+.ms-hero{min-height:182px;padding-block:1.45rem}
+.ms-title{font-size:2.6rem;margin:.7rem 0}
+.st-key-ms_grid button{min-height:106px;padding-block:1rem}
+.ms-section-title{margin-top:.12rem}
+[data-testid="stBottomBlockContainer"]{padding-block:.65rem}
+}
+.stDeployButton,[data-testid="stAppDeployButton"]{display:none}
+.st-key-ms_first_input{margin-top:.45rem}
+@media(max-width:760px){
+[data-testid="stChatInput"]{padding:.2rem .42rem}
+[data-testid="stChatInput"] textarea{font-size:16px;line-height:1.4}
+}
+[data-testid="stSidebar"] [data-testid="stIconMaterial"]{color:#c3d2e2}
+@media(max-width:760px){
+.ms-hero{background-size:auto 65%;background-repeat:no-repeat;background-position:80% bottom;padding-bottom:7rem}
+.ms-hero:before{background:linear-gradient(#15202b 35%,#15202be0 54%,transparent 78%)}
+.ms-hero p{font-size:.9rem;max-width:100%}
+}
+.ms-note{padding:1rem;border-radius:14px;background:linear-gradient(130deg,#1c2c3e,#14202c);border:1px solid #2c4051;color:#f1f5fa}
+.ms-note b{font-size:1rem;letter-spacing:-.2px}
+.ms-note p{font-size:.87rem;color:#b3c2d3;line-height:1.5;margin:.45rem 0 0}
+.st-key-ms_return button{background:#1c2938;border-color:#344256;border-radius:10px}
+[data-testid="stChatMessageAvatarAssistant"]>*{visibility:hidden}
+[data-testid="stChatMessageAvatarUser"]{background:#32445c;color:#e1ecfa}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p{color:#b6c3d2!important}
+[data-testid="stMain"] [data-testid="stMetricLabel"] p{font-weight:550}
+[data-testid="stMain"] [data-testid="stForm"]{padding:1.45rem}
+[data-testid="stMain"] [data-testid="stBaseButton-primary"],[data-testid="stMain"] [data-testid="stBaseButton-primary"] p{color:#101a26;font-weight:620}
+[data-testid="stMain"] [data-testid="stDataFrame"]{overflow:hidden;border-radius:12px}
+@media(max-width:760px){
+[data-testid="stMain"] [data-testid="stForm"]{padding:.9rem}
+}
+
+@media(max-width:1120px){
+.st-key-ms_tools .ms-top span,.st-key-ms_tools button:before{display:none}
+.st-key-ms_tools button{padding-inline:.3rem}
+}
+@media(max-width:760px){
+.st-key-ms_tools [data-testid="stHorizontalBlock"]{flex-wrap:wrap}
+.st-key-ms_tools [data-testid="stColumn"]:first-child{flex:0 0 100%!important}
+.st-key-ms_tools .ms-top{min-height:28px}
+}

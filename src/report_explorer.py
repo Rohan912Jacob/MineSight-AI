@@ -101,8 +101,6 @@ def show(report, pdf=None):
 
 def render_explorer():
     st.sidebar.caption("Local PDF analysis · Read only")
-    st.html('<div style="color:#F5A44D;font-weight:700;letter-spacing:2px;font-size:13px">'
-            'MINESIGHT &nbsp; / &nbsp; REPORTS</div>')
     st.title("Report Explorer")
     st.caption("Explore extracted tables and check the source. Previews leave the chat index and database unchanged.")
     saved = {}
