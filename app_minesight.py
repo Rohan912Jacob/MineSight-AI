@@ -12,10 +12,15 @@ with st.sidebar:
     st.caption("Mining intelligence assistant")
     page = st.radio(
         "Navigation",
-        ["Production Analytics", "AI Assistant", "Document Management"],
+        ["Production Analytics", "AI Assistant", "Report Explorer", "Document Management"],
         label_visibility="collapsed",
     )
     st.divider()
+
+if page == "Report Explorer":
+    from src.report_explorer import render_explorer
+    render_explorer()
+    st.stop()
 
 if page == "Production Analytics":
     st.sidebar.markdown("#### Reporting library")

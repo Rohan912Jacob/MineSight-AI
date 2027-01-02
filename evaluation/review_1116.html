@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>MineSight | Evidence review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101925;color:#edf2f8;font:15px/1.45 system-ui}
+header,nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{padding:14px 22px;background:#172538}header b{color:#ffb361;font-size:18px;margin-right:auto}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 70px)}
+article,aside{padding:16px;overflow:auto}aside{background:#172538}
+button,select,textarea,.file{background:#22334a;color:white;border:1px solid #50637a;border-radius:6px;padding:8px;font:inherit;cursor:pointer}
+button:hover,.file:hover{border-color:#ffb361}textarea{width:100%;cursor:text}
+#sheet{overflow:auto;height:calc(100% - 56px);margin-top:12px}img{display:block;width:100%}h2{color:#ffb361;font-size:21px;margin:10px 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;margin:12px 0 4px}aside select{width:100%}
+small,#saved{color:#bed0e6}#next{background:#ffb361;color:#172538}footer{margin-top:14px}
+@media(max-width:850px){main{display:block;height:auto}article{height:65vh}}
+#paper{position:relative}#mark{pointer-events:none;position:absolute;outline:3px solid #dc5200;background:#ff9f2430;border-radius:2px}
+#hint{color:#ffcb86}#keys{display:block;margin-top:10px}
+</style>
+<header><b>MineSight · Evidence review</b><span id="progress"></span><label class="file">Import grades<input id="load" type="file" hidden accept=".json"></label><button id="export">Export grades</button></header>
+<main><article><nav><select id="page" aria-label="Source page"></select><button id="zoom">Zoom</button><small><button id="find">Locate value</button><span id="match"></span></small></nav><div id="sheet"><div id="paper"><img id="pdf" alt="Original report page"><div id="mark" hidden></div></div></div></article>
+<aside><nav><button id="prev">Previous</button><button id="next">Next</button><button id="pending">Next pending</button></nav>
+<p id="id"></p><h2 id="value"></h2><p id="details"></p><p id="link"></p><p id="hint"></p>
+<small>Check operation separately. For the full cell, also check quantity, unit, metric, period, qualifiers and any stated ownership. Leave uncertain cases pending.</small>
+<label for="op">Operation</label><select id="op"></select>
+<label for="cell">Full cell including operation</label><select id="cell"></select>
+<label for="notes">Review notes</label><textarea id="notes" rows="2"></textarea>
+<small id="keys">← / → navigate · 1 / 2 operation correct / incorrect · 3 / 4 full cell correct / incorrect · N for notes · Esc to leave a field</small><footer id="saved"></footer><small>Export before closing. The HTML contains PDF pages. Keep it local.</small></aside></main>
+<script>
+const data=__PAYLOAD__;
+const $=id=>document.getElementById(id), rows=data.rows, key="minesight-1116-"+data.run;
+let i=0, grades=rows.map(()=>({op:"pending",cell:"pending",notes:""}));
+const values=["pending","correct","incorrect"];
+for(const id of ["op","cell"])for(const v of values)$(id).add(new Option(v,v));
+function restore(d){
+ if(d.run!==data.run||!Array.isArray(d.grades)||d.grades.length!==rows.length||
+ !d.grades.every(g=>values.includes(g.op)&&values.includes(g.cell)&&typeof g.notes==="string"&&
+ (g.cell!=="correct"||g.op==="correct")))throw Error("Invalid grades for this run");
+ grades=d.grades;
+}
+function pack(){return JSON.stringify({run:data.run,grades})}
+function stats(){
+ const count=(field,v)=>grades.filter(g=>g[field]===v).length;
+ $("progress").textContent="Operation correct "+count("op","correct")+" · Full correct "+count("cell","correct")+" · Incorrect "+count("cell","incorrect")+" · Pending "+count("cell","pending")+" / "+rows.length;
+}
+function save(){
+ try{localStorage.setItem(key,pack());$("saved").textContent="Saved in this browser"}
+ catch{$("saved").textContent="Browser storage unavailable. Export grades to save."}
+ stats();
+}
+let currentPage=null;
+function focusValue(){
+ if(!$("mark").hidden)$("mark").scrollIntoView({block:"center",inline:"center"});
+}
+function page(){
+ const n=Number($("page").value), r=rows[i], box=n===r.page?r.box:null;
+ const mark=$("mark");
+ mark.hidden=!box;
+ $("find").disabled=!box;
+ $("match").textContent=box?"Unique table match":n===r.page?"Check manually":"Reference page";
+ if(box) ["left","top","width","height"].forEach((k,j)=>mark.style[k]=box[j]+"%");
+ if(n===currentPage)return;
+ currentPage=n;
+ $("pdf").onload=()=>{if(currentPage===n)focusValue()};
+ $("pdf").src="data:image/png;base64,"+data.pages[n];
+ $("sheet").scrollTo(0,0)
+}
+$("find").onclick=focusValue;
+function show(n){
+ i=(n+rows.length)%rows.length;
+ const r=rows[i], s=r.section_context, l=r.operation_link;
+ $("id").textContent="Cell "+(i+1)+" of "+rows.length+" · p. "+r.page+" · Table "+r.table+" · R"+r.row+" C"+r.column;
+ $("value").textContent=[r.raw_value,r.unit||"unit unknown",r.period].join(" · ");
+ $("details").textContent=[r.label,r.header,[r.commodity,r.metric,r.reporting_type,...r.qualifiers].filter(Boolean).join(" · ")].join("\n");
+ $("hint").textContent=[r.caption?"Nearby heading · "+r.caption:"",r.hint?"Suggested metric · "+r.hint+" (grade the original above)":""].filter(Boolean).join("\n");
+ $("link").textContent=s?"Explicit heading · "+s.heading:l?"Name only · "+l.operation_candidate+"\n"+l.method+" · "+l.local_text:"No operation assigned";
+ $("page").replaceChildren(new Option("Source p. "+r.page,r.page));
+ for(const p of new Set((l?.references||[]).map(x=>x.page)))if(p!==r.page)$("page").add(new Option("Reference p. "+p,p));
+ page();
+ for(const k of ["op","cell","notes"])$(k).value=grades[i][k];
+ stats()
+}
+for(const field of ["op","cell","notes"])$(field).oninput=()=>{
+ const g=grades[i];g[field]=$(field).value;
+ if(g.cell==="correct"&&g.op!=="correct"){g.cell="pending";$("cell").value="pending";save();$("saved").textContent="Confirm operation first.";return}
+ save()
+};
+$("prev").onclick=()=>show(i-1);$("next").onclick=()=>show(i+1);
+$("pending").onclick=()=>{for(let j=1;j<=rows.length;j++){let n=(i+j)%rows.length;if(grades[n].cell==="pending"||grades[n].op==="pending")return show(n)}};
+$("page").onchange=page;$("zoom").onclick=()=>{$("paper").style.width=$("paper").style.width==="175%"?"100%":"175%"};
+$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pack()],{type:"application/json"}));a.download="grades_"+data.run.slice(0,16)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("load").onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const d=JSON.parse(await f.text());if(confirm("Replace current grades with this file?")){restore(d);save();show(i)}}catch{alert("Invalid grades or different run.")}finally{e.target.value=""}};
+try{const old=localStorage.getItem(key);if(old)restore(JSON.parse(old))}catch{$("saved").textContent="Check saved grades before continuing."}
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+ if(e.key==="Escape"){e.target.blur();return}
+ if(e.target.matches("textarea,select,input,[contenteditable]")||e.repeat)return;
+ const k=e.key;
+ if(k==="ArrowLeft")show(i-1);
+ else if(k==="ArrowRight")show(i+1);
+ else if(k.toLowerCase()==="n")$("notes").focus();
+ else if(["1","2","3","4"].includes(k)){
+   const el=$(Number(k)<3?"op":"cell");
+   el.value=Number(k)%2?"correct":"incorrect";
+   el.oninput();
+ }else return;
+ e.preventDefault();
+});
+show(0);
+</script></html>
